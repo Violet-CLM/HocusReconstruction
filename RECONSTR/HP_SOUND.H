@@ -47,6 +47,7 @@ void PlayVocData(void *data);
 void StartupSound(void);
 void PlayVocChunk(Uint16 number);
 void PlayMusicChunk(Uint16 number, Uint16 looping);
+Uint16 PlayMusicFromFile(const char* filepath, Uint16 looping);
 void StopMusic(void);
 void ShutdownSound(void);
 

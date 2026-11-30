@@ -583,6 +583,10 @@ play_loop_check:
 									EnterHighscore(episode, i - 1);
 							}
 						}
+						else if (gameResult == -2) //error loading some supplementary home-brewed file
+						{
+							//todo
+						}
 					}
 				}
 			}

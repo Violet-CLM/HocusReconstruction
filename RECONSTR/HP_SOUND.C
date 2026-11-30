@@ -140,6 +140,31 @@ void PlayMusicChunk(Uint16 number, Uint16 looping)
 	CloseDatFile();
 }
 
+Uint16 PlayMusicFromFile(const char* filepath, Uint16 looping)
+{
+	FILE* music_fp;
+	Uint32 size;
+
+	if ((music_fp = fopen(filepath, "rb")) == NULL)
+		return false;
+
+	fseek(music_fp, 0, SEEK_END);
+	size = ftell(music_fp);
+	fseek(music_fp, 0, SEEK_SET);
+	if (
+		(size > 30000) || //the number of butes allocated to musicBuffer in Startup()
+		(fread(musicBuffer, size, 1, music_fp) < 1) //any fread error
+	)
+	{
+		fclose(music_fp);
+		return false;
+	}
+
+	fclose(music_fp);
+	MUSIC_PlaySong(musicBuffer, looping);
+	return true;
+}
+
 void StopMusic(void)
 {
 	MUSIC_StopSong();

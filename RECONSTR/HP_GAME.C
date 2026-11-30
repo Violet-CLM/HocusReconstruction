@@ -3020,9 +3020,20 @@ Sint16 GameLoop(Sint16 demoMode, Uint16 isNewGame)
 	Sint16 x, y, pixindex, result, helpindex;
 	Uint8 levelEnded, delaytime, tiletick, jumpEnded, wasFalling;
 	Sint32 lastTickCount;
+
+	char homeBrewedFilepath[36];
+	char* homeBrewedFilename;
+	union {
+		Uint8 numberArray[4];
+		struct {
+			Uint8 Tileset;
+			Uint8 Background;
+			Uint8 Music;
+			Uint8 FirstElevator;
+		} named;
+	} extraHomeBrewedLevelProperties;
 	
 	result = 0;
-	delaytime = 0;
 	
 restart:
 
@@ -3044,8 +3055,56 @@ restart:
 	SetDrawPage(1);
 	ClearScreen();
 	SetDisplayPage(1);
-	if (episode < BREWED_EPISODE_OFFSET) //todo
-		PlayMusicChunk(MUSIC01_MID + levelMusicNumbers[episode][level], true);
+
+	if (episode >= BREWED_EPISODE_OFFSET)
+	{
+		sprintf(homeBrewedFilepath, "Brewed\\%s\\", HomeBrewedCastleNames[episode - BREWED_EPISODE_OFFSET]);
+		homeBrewedFilename = homeBrewedFilepath + strlen(homeBrewedFilepath);
+
+		sprintf(homeBrewedFilename, "%u.TXT", level + 1);
+		if ((dat_fp = fopen(homeBrewedFilepath, "rb")) == NULL) //no txt file found
+		{
+			return -2; //exit the game loop and show an error to the player
+		}
+		for (i = 0; i < 4; ++i) {
+			extraHomeBrewedLevelProperties.numberArray[i] = 0;
+			while (true) {
+				if (!fread(&delaytime, 1, 1, dat_fp)) //end of file
+					break;
+				if (delaytime >= '0' && delaytime <= '9') {
+					extraHomeBrewedLevelProperties.numberArray[i] *= 10;
+					extraHomeBrewedLevelProperties.numberArray[i] += delaytime - '0';
+				} else {
+					break;
+				}
+			}
+		}
+		fclose(dat_fp);
+	}
+	else
+	{
+		homeBrewedFilename = NULL;
+	}
+
+	if (config.musicOn && useMusic)
+	{
+		if (!homeBrewedFilename) //not playing a home-brewed castle right now
+		{
+			PlayMusicChunk(MUSIC01_MID + levelMusicNumbers[episode][level], true);
+		}
+		else
+		{
+			sprintf(homeBrewedFilename, "%u.MID", extraHomeBrewedLevelProperties.named.Music);
+			if (!PlayMusicFromFile(homeBrewedFilepath, true)) //try to load this music number from a .MID in the folder
+			{ //false: MID did not exist, was too long, etc.
+				PlayMusicChunk(
+					MUSIC01_MID + min(9u, extraHomeBrewedLevelProperties.named.Music - 1), //there are only ten different music files in hocus.dat
+					true //looping
+				);
+			}
+		}
+	}
+
 	tiletick = 0;
 	levelFlashRedCountdown = 0;
 	teleportCounter = 0;
@@ -3104,7 +3163,7 @@ restart:
 		snowX[i] = -99;
 	}
 
-	if (episode < BREWED_EPISODE_OFFSET) //normal: load all the level data from hocus.dat
+	if (!homeBrewedFilename) //normal: load all the level data from hocus.dat
 	{
 		elevatorTile1 = levelElevatorTiles[episode][level][0];
 		elevatorTile2 = levelElevatorTiles[episode][level][1];
@@ -3126,12 +3185,16 @@ restart:
 	}
 	else //a home-brewed castle
 	{
-		elevatorTile1 = elevatorTile2 = -1; //todo
+		if (extraHomeBrewedLevelProperties.named.FirstElevator < 240) //reasonable estimate
+			elevatorTile2 = (elevatorTile1 = extraHomeBrewedLevelProperties.named.FirstElevator) + 1; //assume that elevator tiles are always placed sequentially in the tileset, which the real Hocus code doesn't rely on, but like, come on.
+		else
+			elevatorTile1 = elevatorTile2 = -1; //unused
 
-		//Using mapTriggeredLayer as a character array to build the filepath to the .hpm file, because the whole array will be erased shortly after this
-		sprintf(mapTriggeredLayer, "Brewed\\%s\\%u.hpm", HomeBrewedCastleNames[episode - BREWED_EPISODE_OFFSET], level + 1);
-		if ((dat_fp = fopen(mapTriggeredLayer, "rb")) == NULL)
-			QuitError(ERROR_CANNOT_OPEN, mapTriggeredLayer);
+		sprintf(homeBrewedFilename, "%u.hpm", level + 1);
+		if ((dat_fp = fopen(homeBrewedFilepath, "rb")) == NULL) //there's no next level in the folder
+		{
+			return level ? -1 : -2; //exit the game loop... ideally this would be higher up in the function, to avoid initializing quite so many variables needlessly, but it's not a big deal.
+		}
 
 		fseek(dat_fp, 4, SEEK_SET);
 		fread(&coordinates,		sizeof(coordinates),	1, dat_fp);
@@ -3164,9 +3227,10 @@ restart:
 		mapMainLayer -= LEVEL_WIDTH;
 		mapInsertLayer -= LEVEL_WIDTH;
 		mapInfoLayer -= LEVEL_WIDTH;
-		episode = 0; //for graphics... todo
 	}
 	CloseDatFile();
+
+	delaytime = 0;
 
 	setmem(mapTriggeredLayer, LEVEL_SIZE, 0);
 	treasureTotal=treasureFound=0;
@@ -3192,8 +3256,17 @@ restart:
 	}
 	///////////////////////////////////////////
 	SetDrawPage(3);
-	DrawPCX_Chunk(TILES01_PCX + levelTilesetNumbers[episode][level], 1);
-	GetPalette(currPalette, 0, 0x100);	//not required, palette is overwritten below
+	if (homeBrewedFilename)
+	{
+		sprintf(homeBrewedFilename, "%u.PCX", extraHomeBrewedLevelProperties.named.Tileset);
+		if (!DrawPCX_File(homeBrewedFilepath)) { //file not found
+			DrawPCX_Chunk(TILES01_PCX + min(isRegisteredVersion ? 15 : 3, extraHomeBrewedLevelProperties.named.Tileset - 1), 1); //only sixteen different tilesets in hocus.dat
+		}
+	}
+	else
+	{
+		DrawPCX_Chunk(TILES01_PCX + levelTilesetNumbers[episode][level], 1);
+	}
 	
 	//
 	// re-arrange the tile graphics into serialized pixel data
@@ -3239,12 +3312,26 @@ restart:
 		}
 	}
 	LoadSprites();
+
 	SetDrawPage(3);	//LoadSprites() changed it to 2
 	drawPtr += 2000;	//leave more room for tile & sprite data
-	DrawPCX_Chunk(BACK01_PCX + levelBackdropNumbers[episode][level], 0);	//Note: this draws parts of the backdrop to page 0!
+	if (homeBrewedFilename)
+	{
+		sprintf(homeBrewedFilename, "%u.PCX", extraHomeBrewedLevelProperties.named.Background);
+		if (!DrawPCX_File(homeBrewedFilepath)) { //file not found
+			x = min(isRegisteredVersion ? 15 : 3, extraHomeBrewedLevelProperties.named.Background - 1); //only sixteen different backgrounds in hocus.dat
+			DrawPCX_Chunk(BACK01_PCX + x, false);
+			LoadPaletteChunk(BACK01_PAL + x, 128, false);
+		}
+	}
+	else
+	{
+		DrawPCX_Chunk(BACK01_PCX + levelBackdropNumbers[episode][level], false);	//Note: this draws parts of the backdrop to page 0!
+		LoadPaletteChunk(BACK01_PAL + levelBackdropNumbers[episode][level], 128, false);
+	}
 	drawPtr -= 2000;	//restore original pointer
-	LoadPaletteChunk(GAMEPAL_PAL, 0, 1);
-	LoadPaletteChunk(BACK01_PAL + levelBackdropNumbers[episode][level], 128, 1);
+	LoadPaletteChunk(GAMEPAL_PAL, 0, true); //finally time to apply the palette, now that we've assembled both halves
+
 	DrawImageChunk(HUDSTUFF_IMG, 0, 185);
 	DrawImageChunk(BULLIT_IMG, 28, 185);
 	DrawImageChunk(VOL_BAR_IMG, 60, 185);
