@@ -18,6 +18,12 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+/* After K1n9_Duk3's initial release, Violet CLM modified this file in 2026.
+ * You can view changes to this specific file at:
+ * https://github.com/Violet-CLM/HocusReconstruction/commits/main/RECONSTR/HP_SYS.H
+ * Or a summary of overall changes to the codebase at:
+*/ https://github.com/Violet-CLM/HocusReconstruction
+
 #ifndef __HP_SYS_H__
 #define __HP_SYS_H__
 

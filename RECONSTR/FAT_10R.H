@@ -18,4 +18,10 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-//This file is no longer in use.
+/* After K1n9_Duk3's initial release, Violet CLM modified this file in 2026.
+ * You can view changes to this specific file at:
+ * https://github.com/Violet-CLM/HocusReconstruction/commits/main/RECONSTR/FAT_10R.H
+ * Or a summary of overall changes to the codebase at:
+*/ https://github.com/Violet-CLM/HocusReconstruction
+
+//This file is no longer in use, but Violet doesn't know how to remove it from the borland compiler project -_-
