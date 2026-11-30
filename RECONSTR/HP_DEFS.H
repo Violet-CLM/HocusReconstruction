@@ -21,22 +21,6 @@
 #ifndef __HP_DEFS_H__
 #define __HP_DEFS_H__
 
-#include "VERSION.H"
-
-#ifndef VERSION
-#define VERSION 1.0
-#endif
-
-#if VERSION == 1.1
-#define VERSION_11
-#else
-#undef VERSION_11	// just in case...
-#endif
-
-#ifndef SHAREWARE
-#define SHAREWARE 0
-#endif
-
 #define ARRAY_LENGTH(a) (sizeof(a)/sizeof(a[0]))
 
 // Note: I would usually write #define'd constants in all upper case, but

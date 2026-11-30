@@ -92,7 +92,7 @@ extern Sint16 speedTicks[3];
 extern Uint8 kbSpecialKeys[18];
 extern char *kbSpecialNames[18];
 extern Uint8 controlKeys[8];
-extern char *errorMessages[2];
+extern char *errorMessages[3];
 extern Uint8 *screenptrVGA;
 extern TSoundEntry soundEntries[16];
 

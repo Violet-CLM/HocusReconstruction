@@ -30,18 +30,14 @@ void IntroScreens(void)
 	FadeToBlack(40);
 	SetDrawPage(0);
 	SetDisplayPage(0);
-#if !SHAREWARE
-	DrawPCX_Chunk(PIRACY_PCX, 0);	//piracy.pcx
-	FadeFromBlack(20);
-#ifdef VERSION_11
-	WaitMilliSecs(15000);
-	FadeToBlack(20);
-#else
-	MenuWait();	// does Starfield animation, waits for input (no timeout)
-#endif
-	SetDrawPage(0);
-	SetDisplayPage(0);
-#endif
+	if (isRegisteredVersion) {
+		DrawPCX_Chunk(PIRACY_PCX, 0);	//piracy.pcx
+		FadeFromBlack(20);
+		WaitMilliSecs(15000);
+		FadeToBlack(20);
+		SetDrawPage(0);
+		SetDisplayPage(0);
+	}
 	DrawPCX_Chunk(APOGEE_PCX, 0);	//apogee.pcx
 	PlayMusicChunk(FANFARE_MID, false);	//fanfare.mid, not looped
 	FadeFromBlack(20);
@@ -51,12 +47,10 @@ void IntroScreens(void)
 	SetDrawPage(0);
 	SetDisplayPage(0);
 	DrawPCX_Chunk(TITLE_PCX, 0);	//title.pcx
-#if !SHAREWARE
 	if (isRegisteredVersion)
 	{
 		DrawImageChunk(REGIST_IMG, 0, 188);
 	}
-#endif
 	FadeFromBlack(40);
 	PlayVocChunk(SOUND01_VOC);
 	WaitMilliSecs(4000);

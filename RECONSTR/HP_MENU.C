@@ -119,18 +119,10 @@ char *mainMenuLines[] =
 	"Restore an old game",
 	"Ordering Information~",
 	"Instructions",
-#if SHAREWARE
-	"Legends and hints!~",
-#else
 	"Legends and hints~",
-#endif
 	"Change game options",
 	"High scores",
-#if SHAREWARE
 	"Preview future levels~",
-#else
-	"Warp to a level~", //new
-#endif
 	"Quit - return to DOS~",
 	"Demo Recorder"//new
 };
@@ -791,6 +783,9 @@ void InitMenu(Uint16 menuNum)
 		if (!showRecordDemoOption) //didn't use the -RECORD command line option
 			menuNumLines -= 1; //skip the final menu option
 
+		if (isRegisteredVersion)
+			mainMenuLines[7] = "Warp to a level~";
+
 		for (i=0; i < menuNumLines; i++)
 		{
 			menuLines[i] = mainMenuLines[i];
@@ -1358,25 +1353,28 @@ void DrawMenu(void)
 	menuPos = 0;
 	for (i=firstOption; i<menuNumLines; i++)
 	{
-#if SHAREWARE
-		if (menuNumber == 1)
+		if (!isRegisteredVersion)
 		{
-			if (i == 1 || i == 5)
+			if (menuNumber == 1)
 			{
-				DrawMenuItem(x, y, GRD_WHITE, GRD_RED, menuLines[i]);
+				if (i == 1 || i == 5)
+				{
+					DrawMenuItem(x, y, GRD_WHITE, GRD_RED, menuLines[i]);
+				}
+				else
+				{
+					DrawText_G(x, y, GRD_RED, menuLines[i]);
+				}
 			}
 			else
 			{
-				DrawText_G(x, y, GRD_RED, menuLines[i]);
+				DrawMenuItem(x, y, GRD_WHITE, GRD_RED, menuLines[i]);
 			}
 		}
-		else
+		else //all episodes drawn normally
 		{
 			DrawMenuItem(x, y, GRD_WHITE, GRD_RED, menuLines[i]);
 		}
-#else
-		DrawMenuItem(x, y, GRD_WHITE, GRD_RED, menuLines[i]);
-#endif
 		menuCursorYs[menuPos] = y-4;
 		menuPos++;
 		y += 10;
@@ -1511,10 +1509,8 @@ void HighscoreMenu(Uint16 timed)
 	Sint32 oldtick;
 	
 	ep = 0;
-#if !SHAREWARE
 	do
 	{
-#endif
 		SetToBlack();
 		SetDrawPage(0);
 		ClearScreen();
@@ -1561,10 +1557,7 @@ void HighscoreMenu(Uint16 timed)
 			}
 		}
 		
-#if !SHAREWARE
-		ep++;
-	} while (ep < 4);
-#endif
+	} while (++ep < isRegisteredVersion * 4);
 }
 
 void StoreMenuPos(void)
@@ -2908,17 +2901,19 @@ void Ordering(void)
 	
 	do {
 		OpenDatFile();
-#if SHAREWARE
-		ReadDatChunk(ORDER1_PAG + page, &textpage);
-		CloseDatFile();
-		DrawOrderPage(page, 7);
-		page = HandleText(page, 7);
-#else
-		ReadDatChunk(ORDER_R1_PAG + page, &textpage);
-		CloseDatFile();
-		DrawOrderPage(page, 9);
-		page = HandleText(page, 9);
-#endif
+		if (!isRegisteredVersion) {
+			ReadDatChunk(ORDER1_PAG + page, &textpage);
+			CloseDatFile();
+			DrawOrderPage(page, 7);
+			page = HandleText(page, 7);
+		}
+		else
+		{
+			ReadDatChunk(ORDER_R1_PAG + page, &textpage);
+			CloseDatFile();
+			DrawOrderPage(page, 9);
+			page = HandleText(page, 9);
+		}
 	} while (page != -1);
 }
 
@@ -2947,8 +2942,6 @@ void Finale1(void)
 		page = HandleText(page, 2);
 	} while (page != -1);
 }
-
-#if !SHAREWARE
 
 void Finale2(void)
 {
@@ -3006,8 +2999,6 @@ void Finale4(void)
 	PlayMusicChunk(MUSIC03_MID, true);
 }
 
-#endif
-
 void Registering(void)
 {
 	OpenDatFile();
@@ -3015,10 +3006,8 @@ void Registering(void)
 	CloseDatFile();
 	DrawOrderPage(0, 1);
 	MenuWait();
-#if SHAREWARE
-	episodeMenuPos = 0;
-#endif
-	OpenDatFile();	//BUG? does this cause errors when DAT file is re-opened while it's still open?
+	if (!isRegisteredVersion)
+		episodeMenuPos = 0;
 }
 
 void ShowCredits(void)

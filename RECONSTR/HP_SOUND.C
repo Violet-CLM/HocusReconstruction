@@ -63,11 +63,7 @@ void StartupSound(void)
 	register Sint16 error;
 	fx_device device;
 	
-#ifdef VERSION_11
 	printf("\nHOCUS POCUS Version 1.1\n");
-#else
-	printf("\nHOCUS POCUS Version 1.0\n");
-#endif
 	useMusic=useDigitized=1;
 	if (noAudio)
 	{

@@ -61,9 +61,7 @@ typedef struct {	//based on ZSoft PCX File Format Technical Reference Manual
 // Uninitialized Variables:
 ////////////////////////////
 
-#ifdef VERSION_11
 FILE *pcx_fp;
-#endif
 TPcxHeader pcxHeader;
 Uint16 pcxWidth;
 Uint16 pcxHeight;
@@ -503,8 +501,6 @@ void DrawPCX_Chunk(Sint16 number, Sint16 applyPalette)
 	CloseDatFile();
 }
 
-#ifdef VERSION_11
-
 void DecompressPCX_File(void)
 {
 	register Sint16 x, plane;
@@ -584,8 +580,6 @@ Uint16 DrawPCX_File(char *filename)
 	fclose(pcx_fp);
 	return 1;
 }
-
-#endif	// ifdef VERSION_11
 
 void SaveScreenshot(void)	//never used!
 {

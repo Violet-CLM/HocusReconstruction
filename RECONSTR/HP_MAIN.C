@@ -41,11 +41,8 @@
 TFatEntry FAT[] =
 {
 #define FILEENTRY(name, offset, size) {offset, size},
-#include "HP_FAT.H"
+#include "FAT_11R.H"
 };
-
-Uint16 zero = 0;	//is set but never used
-Uint16 isRegisteredVersion = !SHAREWARE;
 
 Uint8 kbSpecialKeys[NUMSPECIALKEYS] =
 {
@@ -103,13 +100,13 @@ Uint8 controlKeys[8] =	//index for kbSpecialKeys and kbSpecialNames
 	CK_PGDN
 };
 
-char *errorMessages[2] =
+char *errorMessages[3] =
 {
 	"Out of memory",
-	"Cannot open file"
+	"Cannot open file",
+	"Unexpected file size"
 };
 
-Uint8 *screenptrTXT = MK_FP(0xB800, 0);	//never used!
 Uint8 *screenptrVGA = MK_FP(0xA000, 0);
 
 TSoundEntry soundEntries[16] =
@@ -132,20 +129,11 @@ TSoundEntry soundEntries[16] =
 	{SOUND22_VOC, SOUND22_SFX, 11}
 };
 
-char *defaultNames[5] =	//never used!
-{
-	"Hocus Pocus",
-	"Andre Foucault",
-	"Jamie Cook",
-	"Karim Sultan",
-	"Chris tenDen"
-};
-
-static char _unused[84] = "";
-
 ////////////////////////////
 // Uninitialized Variables:
 ////////////////////////////
+
+Uint16 isRegisteredVersion;
 
 void *pcTask;	//should be moved to HP_SYS.C and use type from Apogee Sound System
 char configPath[82];
@@ -160,10 +148,8 @@ Sint16 joyCountX;
 Sint16 joyCountY;
 Sint16 joyBtn1Down;
 Sint16 joyBtn2Down;
-#ifdef VERSION_11
 Sint16 joyBtn3Down;
 Sint16 joyBtn4Down;
-#endif
 Sint16 joyStickLeft;
 Sint16 joyStickRight;
 Sint16 joyStickUp;
@@ -272,12 +258,78 @@ void nullsub(void)
 {
 }
 
+struct MissingFileInShareware {
+	Uint16 First, Count;
+};
+
+void CheckRegistrationStatusAndPopulateDatOffsets(void) {
+	long datSize;
+
+	fseek(dat_fp, 0, SEEK_END);
+	datSize = ftell(dat_fp);
+	fseek(dat_fp, 0, SEEK_SET);
+
+	if (datSize == 6101525) //size of 1.1 registered hocus.dat
+	{
+		isRegisteredVersion = true;
+	}
+	else if (datSize == 2882601) //size of 1.1 shareware hocus.dat
+	{
+		const struct MissingFileInShareware* missingFile;
+		Uint32 runningOffsetToSubtract;
+		Uint16 fileID, missingFileID;
+
+		const struct MissingFileInShareware MissingFilesInShareware[21] = { //each line is one or more "files" that are present in the registered hocus.dat but not in the shareware hocus.dat
+			{REGIST_IMG, 1},
+			{PIRACY_PCX, 1},
+			{E2END1_PAG, 9}, //e.g. there are nine missing files in a row here, starting with E2END1_PAG
+			{BACK05_PAL, 12}, //twelve missing files in a row (four each for each of episodes 2-4)
+			{BACK05_PCX, 12},
+			{TILES05_PCX, 12},
+			{E2L1_000, 27},
+			{E2L1_001, 27},
+			{E2L1_002, 27},
+			{E2L1_003, 27},
+			{E2L1_004, 27},
+			{E2L1_005, 27},
+			{E2L1_006, 27},
+			{E2L1_007, 27},
+			{E2L1_008, 27},
+			{E2L1_009, 27},
+			{E2L1_010, 27},
+			{E2L1_011, 27},
+			{E2L1_012, 27},
+			{WEDDING_MID, 1},
+			{NUMFILEENTRIES, 0} //dummy final entry so that the pointer can still point to something while going over the last few files
+		};
+
+		missingFile = MissingFilesInShareware;
+		runningOffsetToSubtract = 0;
+		for (fileID = 0; fileID < NUMFILEENTRIES; ++fileID) {
+			if (fileID == missingFile->First) {
+				for (missingFileID = 0; missingFileID < missingFile->Count; ++missingFileID) {
+					runningOffsetToSubtract += FAT[fileID++].size; //all files after this will need to have their offsets reduced some more, to be read from the proper place in the shareware hocus.dat
+				}
+				++missingFile; //move the pointer forwards to the next line in MissingFilesInShareware
+			}
+			FAT[fileID].offset -= runningOffsetToSubtract; //all non-missing files must have their offsets reduced (though the first three have their offsets reduced by zero)
+		}
+
+		isRegisteredVersion = false;
+	}
+	else //1.0, or beta, or edited with some fan tool, or whatever... doesn't matter, don't understand it.
+		QuitError(ERROR_INVALID_FILESIZE, "Hocus.dat");
+}
+
 void Startup(Uint8 skipToMenu)
 {
 	register Sint16 i;
 	
 	srand(time(NULL));
 	OpenDatFile();
+
+	CheckRegistrationStatusAndPopulateDatOffsets();
+
 	pcSoundNumber = -1;
 	pcTickCount = 0;
 	JoyCalibrateCentered();
@@ -296,7 +348,6 @@ void Startup(Uint8 skipToMenu)
 		FadeToBlack(140);
 		InitGraphics();
 	
-#ifdef VERSION_11
 		FadeToBlack(1);
 		if (DrawPCX_File("tables.dat"))
 		{
@@ -306,7 +357,6 @@ void Startup(Uint8 skipToMenu)
 			for (i=0; i<0x300; i++)
 				currPalette[i] = 0;
 		}
-#endif
 	} else { //the -MENU command line option
 		InitGraphics(); //this is probably still an important thing to call
 	}
@@ -545,24 +595,20 @@ play_loop:
 play_loop_check:
 						if (gameResult == 1)
 						{
-							if (level == 8)
+							if (level == 8 && episode < BREWED_EPISODE_OFFSET)
 							{
 								WarpScreen();
-								if (episode < BREWED_EPISODE_OFFSET) {
-									if (episode == 0)
-										Finale1();
-#if !SHAREWARE
-									if (episode == 1)
-										Finale2();
-									if (episode == 2)
-										Finale3();
-									if (episode == 3)
-										Finale4();
-#endif
-									i = CheckHighscore(episode, score);
-									if (i)
-										EnterHighscore(episode, i-1);
-								}
+								if (episode == 0)
+									Finale1();
+								else if (episode == 1)
+									Finale2();
+								else if (episode == 2)
+									Finale3();
+								else if (episode == 3)
+									Finale4();
+								i = CheckHighscore(episode, score);
+								if (i)
+									EnterHighscore(episode, i-1);
 							}
 							else
 							{
@@ -681,21 +727,23 @@ options_menu:
 			break;
 			
 		case 7:
-#if SHAREWARE
-			ShowPreviews();	// Preview future levels
-#else
-			// Warp to a level (new)
-			if ((episode = EpisodeMenu(false)) != -1 && (level = LevelMenu()) != -1 && (skill = SkillMenu()) != -1)
+			if (!isRegisteredVersion)
 			{
-				score = 0;
-				goto play_loop;
+				ShowPreviews();	// Preview future levels
 			}
-			else //changed your mind
-			{
-				extern Sint16 levelMenuPos;
-				levelMenuPos = 0;
+			else
+			{ // Warp to a level (new)
+				if ((episode = EpisodeMenu(false)) != -1 && (level = LevelMenu()) != -1 && (skill = SkillMenu()) != -1)
+				{
+					score = 0;
+					goto play_loop;
+				}
+				else //changed your mind
+				{
+					extern Sint16 levelMenuPos;
+					levelMenuPos = 0;
+				}
 			}
-#endif
 			break;
 		
 		case 8:	// Quit - return to DOS
@@ -719,20 +767,20 @@ options_menu:
 	SetDrawPage(0);
 	SetDisplayPage(0);
 	
-#if SHAREWARE
-	srand(time(NULL));
-	DrawPCX_Chunk(random(11) + PREVIEW1_PCX, 0);
-	DrawImageChunk(OLD_HUD_IMG, 0, 160);
-	strcpy(strbuf, "Check out the entire 4 game series!");
-	CENTER(DrawText_GOB, 170, GRD_RED_HI, strbuf);
-	strcpy(strbuf, "Order Hocus Pocus today!");
-	CENTER(DrawText_GOB, 183, GRD_RED_HI, strbuf);
-	FadeFromBlack(20);
-	while (kbhit()) getch();	// flush keyboard
-	WaitMilliSecs(5000);
-	FadeToBlack(20);
-	while (kbhit()) getch();	// flush keyboard
-#endif
+	if (!isRegisteredVersion) {
+		srand(time(NULL));
+		DrawPCX_Chunk(random(11) + PREVIEW1_PCX, 0);
+		DrawImageChunk(OLD_HUD_IMG, 0, 160);
+		strcpy(strbuf, "Check out the entire 4 game series!");
+		CENTER(DrawText_GOB, 170, GRD_RED_HI, strbuf);
+		strcpy(strbuf, "Order Hocus Pocus today!");
+		CENTER(DrawText_GOB, 183, GRD_RED_HI, strbuf);
+		FadeFromBlack(20);
+		while (kbhit()) getch();	// flush keyboard
+		WaitMilliSecs(5000);
+		FadeToBlack(20);
+		while (kbhit()) getch();	// flush keyboard
+	}
 	
 	Quit();
 }

@@ -3037,9 +3037,7 @@ Sint16 GameLoop(Sint16 demoMode, Uint16 isNewGame)
 	
 restart:
 
-#ifdef VERSION_11
 	playerFirepower = 1;
-#endif
 	playerFiring = playerAimingUp = 0;
 	demoIndex = 0;
 	if (demoMode == DEMO_PLAY)
@@ -3378,7 +3376,6 @@ restart:
 		actorShotDeltaX[0] = 0;
 	}
 	KB_Startup();
-	zero = 0;
 	rand_index = 0;
 	SetDrawPage(1);
 	SetDisplayPage(0);
@@ -4490,26 +4487,18 @@ restart:
 		}
 		if (antiGrav) //normally there are five rows of tiles above hocus, and three tiles below him; when gravity is reversed, we naturally want those numbers to also be reversed
 			lookDeltaY = 8 - lookDeltaY; //this feels like the easiest approach, use the original math while calculating the keyup/keydown stuff, but flip the numbers the rest of the time, a 0-8 range instead of an 8-0 range
-		if ((
-#ifdef VERSION_11
-			joyBtn3Down ||
-#endif
-			pgdnKeyDown || downKeyCounter) && lookDeltaY > 0)
-		{
+		if (
+			(joyBtn3Down || pgdnKeyDown || downKeyCounter) && lookDeltaY > 0
+		) {
 			lookDeltaY--;
 		}
-		if ((
-#ifdef VERSION_11
-			joyBtn4Down ||
-#endif
-			pgupKeyDown || upKeyCounter) && lookDeltaY < 8)
-		{
+		if (
+			(joyBtn4Down || pgupKeyDown || upKeyCounter) && lookDeltaY < 8
+		) {
 			lookDeltaY++;
 		}
 		if (
-#ifdef VERSION_11
 			!joyBtn3Down && !joyBtn4Down &&
-#endif
 			!pgdnKeyDown && !pgupKeyDown && upKeyCounter != 10 && downKeyCounter != 10)
 		{
 			lookDeltaY = 5;

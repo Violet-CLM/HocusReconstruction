@@ -345,11 +345,7 @@ void PutTopAndBottomLines(void)
 {
 	SetColors(15, 1);
 	PutChars(0, 0, ' ', 80);
-#ifdef VERSION_11
 	PutTextCentered(0, "Hocus Pocus Setup - Version 1.1 ");
-#else
-	PutTextCentered(0, "Hocus Pocus Setup - Version 1.00");
-#endif
 	PutChars(0, 24, ' ', 80);
 	PutTextCentered(24, "Use UP/DOWN arrow keys to select - ENTER to accept - ESC to abort");
 }
@@ -358,11 +354,7 @@ void PutTopAndBottomLines2(void)	//never used!
 {
 	SetColors(15, 1);
 	PutChars(0, 0, ' ', 80);
-#ifdef VERSION_11
 	PutTextCentered(0, "Hocus Pocus Setup - Version 1.1 ");
-#else
-	PutTextCentered(0, "Hocus Pocus Setup - Version 1.00");
-#endif
 	PutChars(0, 24, ' ', 80);
 	PutTextCentered(24, "Use UP/DOWN arrow keys to select - ENTER to accept - ESC to abort");
 }

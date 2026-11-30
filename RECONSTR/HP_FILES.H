@@ -26,7 +26,7 @@
 enum
 {
 #define FILEENTRY(name, offset, size) name,
-#include "HP_FAT.H"
+#include "FAT_11R.H"
 #undef FILEENTRY
 	NUMFILEENTRIES
 };

@@ -129,9 +129,7 @@ void PC_Startup(void)
 void PC_Shutdown(void)
 {
 	TS_Terminate(pcTask);
-#ifdef VERSION_11
 	TS_Shutdown();
-#endif
 	// NOTE: Calling TS_Shutdown() isn't really necessary, it's added as an
 	// atexit function and will be run when exit() is called or main() returns.
 }
@@ -314,23 +312,19 @@ void interrupt KB_Service(void)
 		} else if (COMPARE_CHEAT(CHEAT_BLAKE)) { //compares the rightmost (most recently typed) five bytes of the cheatcode array
 			gotKey1 = true;
 			gotKey2 = true;
-		}
-#if !SHAREWARE
-		else if (COMPARE_CHEAT(CHEAT_QUARK)) {
+		} else if (COMPARE_CHEAT(CHEAT_QUARK)) {
 			if (!rapidFireCountdown)
 			{
 				oldFirepower = playerFirepower;
 				playerFirepower = 5;
 			}
 			rapidFireCountdown = 600;
-		} else if (COMPARE_CHEAT(CHEAT_BANANA)) {
+		} else if (COMPARE_CHEAT(CHEAT_BANANA)) { //originally this and QUARK were excluded from working in the shareware demo, but, meh
 			if (!powershotsLeft)
 				powershotsLeft = 3;
 			tick1 = 1;
 			tick5 = 5;
-		}
-#endif
-		else if (COMPARE_CHEAT(CHEAT_ETHER)) {
+		} else if (COMPARE_CHEAT(CHEAT_ETHER)) {
 			levelDoneCountdown = -1; //special value to skip the summing up screen
 		} else if (COMPARE_CHEAT(CHEAT_BOUF)) {
 			hideCountdown = hideCountdown ? 0 : 0xFFFFu;
@@ -410,11 +404,10 @@ void Quit(void)
 	gotoxy(1, 24);
 	GetPalette(currPalette, 0, 0x100);
 	SetToBlack();
-#if SHAREWARE
-	ReadDatChunk(DOSSHARE_BIN, buffer_64000);
-#else
-	ReadDatChunk(DOSREG_BIN, buffer_64000);
-#endif
+	if (!isRegisteredVersion)
+		ReadDatChunk(DOSSHARE_BIN, buffer_64000);
+	else
+		ReadDatChunk(DOSREG_BIN, buffer_64000);
 	CopyBytes(screen, buffer_64000, 4000);
 	FadeFromBlack(30);
 	ShutdownSound();
@@ -429,11 +422,7 @@ void OutOfMemory(void)
 	ShutdownSound();
 	PC_Shutdown();
 	printf(
-#ifdef VERSION_11
 		"Not enough memory to run Hocus Pocus.\n"
-#else
-		"Not enough memory to run Hocus Pocus Version 1.0\n"
-#endif
 		"\n"
 		"You need 580,000 (567 KB) to run Hocus Pocus. Try the following\n"
 		"remedies to increase your amount of free memory.\n"
@@ -530,7 +519,6 @@ void ReadJoy(void)
 			joyBtn2Down = false;
 		else
 			joyBtn2Down = true;
-#ifdef VERSION_11
 		if (val & 0x40)
 			joyBtn3Down = false;
 		else
@@ -539,7 +527,6 @@ void ReadJoy(void)
 			joyBtn4Down = false;
 		else
 			joyBtn4Down = true;
-#endif
 		
 		do
 		{
@@ -645,7 +632,6 @@ void JoyCalibrateCentered(void)
 			joyBtn2Down = false;
 		else
 			joyBtn2Down = true;
-#ifdef VERSION_11
 		if (val & 0x40)
 			joyBtn3Down = false;
 		else
@@ -654,7 +640,6 @@ void JoyCalibrateCentered(void)
 			joyBtn4Down = false;
 		else
 			joyBtn4Down = true;
-#endif
 
 		do
 		{

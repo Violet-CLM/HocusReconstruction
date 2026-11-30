@@ -18,22 +18,4 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
-#ifdef VERSION_11
-
-// version 1.1
-#if SHAREWARE
-#include "FAT_11S.H"
-#else
-#include "FAT_11R.H"
-#endif
-
-#else
-
-// assuming version 1.0
-#if SHAREWARE
-#include "FAT_10S.H"	// causes an error, file doesn't exist
-#else
-#include "FAT_10R.H"
-#endif
-
-#endif
+ //This file is no longer in use.
