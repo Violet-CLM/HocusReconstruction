@@ -42,7 +42,7 @@ TItemInfo iteminfos[23] =
 	{"Wizard note",         0,  0, 0, 10, 0},
 	{"Laser Shot",          0,  0, 0, 11, 0},
 	{"FISCHER PRICE",       0,  0, 0, 12, 0},
-	{"Unused",              0,  0, 0,  0, 0},
+	{"Balloon",             0,  0, 0, 13, 0},
 	{"Unused",              0,  0, 0,  0, 0},
 	{"Unused",              0,  0, 0,  0, 0},
 	{"Unused",              0,  0, 0,  0, 0},

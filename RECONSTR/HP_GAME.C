@@ -3262,7 +3262,7 @@ restart:
 	SetDrawPage(3);
 	if (homeBrewedFilename)
 	{
-		sprintf(homeBrewedFilename, "%u.PCX", extraHomeBrewedLevelProperties.named.Tileset);
+		sprintf(homeBrewedFilename, "%uT.PCX", extraHomeBrewedLevelProperties.named.Tileset);
 		if (!DrawPCX_File(homeBrewedFilepath)) { //file not found
 			DrawPCX_Chunk(TILES01_PCX + min(isRegisteredVersion ? 15 : 3, extraHomeBrewedLevelProperties.named.Tileset - 1), 1); //only sixteen different tilesets in hocus.dat
 		}
@@ -3321,7 +3321,7 @@ restart:
 	drawPtr += 2000;	//leave more room for tile & sprite data
 	if (homeBrewedFilename)
 	{
-		sprintf(homeBrewedFilename, "%u.PCX", extraHomeBrewedLevelProperties.named.Background);
+		sprintf(homeBrewedFilename, "%uB.PCX", extraHomeBrewedLevelProperties.named.Background);
 		if (!DrawPCX_File(homeBrewedFilepath)) { //file not found
 			x = min(isRegisteredVersion ? 15 : 3, extraHomeBrewedLevelProperties.named.Background - 1); //only sixteen different backgrounds in hocus.dat
 			DrawPCX_Chunk(BACK01_PCX + x, false);
