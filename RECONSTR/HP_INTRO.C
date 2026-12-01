@@ -22,7 +22,8 @@
  * You can view changes to this specific file at:
  * https://github.com/Violet-CLM/HocusReconstruction/commits/main/RECONSTR/HP_INTRO.C
  * Or a summary of overall changes to the codebase at:
-*/ https://github.com/Violet-CLM/HocusReconstruction
+ * https://github.com/Violet-CLM/HocusReconstruction
+ */
 
 #include "HP_DEFS.H"
 #include "HP_MAIN.H"

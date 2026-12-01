@@ -22,6 +22,7 @@
  * You can view changes to this specific file at:
  * https://github.com/Violet-CLM/HocusReconstruction/commits/main/RECONSTR/HP_FAT.H
  * Or a summary of overall changes to the codebase at:
-*/ https://github.com/Violet-CLM/HocusReconstruction
+ * https://github.com/Violet-CLM/HocusReconstruction
+ */
 
 //This file is no longer in use, but Violet doesn't know how to remove it from the borland compiler project -_-
