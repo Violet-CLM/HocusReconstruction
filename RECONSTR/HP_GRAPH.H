@@ -18,6 +18,13 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+/* After K1n9_Duk3's initial release, Violet CLM modified this file in 2026.
+ * You can view changes to this specific file at:
+ * https://github.com/Violet-CLM/HocusReconstruction/commits/main/RECONSTR/HP_GRAPH.H
+ * Or a summary of overall changes to the codebase at:
+ * https://github.com/Violet-CLM/HocusReconstruction
+ */
+
 #ifndef __HP_GRAPH_H__
 #define __HP_GRAPH_H__
 
@@ -47,9 +54,8 @@ void FadeFromBlack(Sint16 steps);
 void FadeToWhite(void);
 void SetToBlack(void);
 void SetCurrentPalette(void);
-void DecompressPCX_Chunk(void);
 void DrawPCX_Chunk(Sint16 number, Sint16 applyPalette);
-void DecompressPCX_File(void);
+void DecompressPCX(FILE*);
 Uint16 DrawPCX_File(char *filename);
 void SaveScreenshot(void);
 void DrawScreenChunk(Uint16 number);

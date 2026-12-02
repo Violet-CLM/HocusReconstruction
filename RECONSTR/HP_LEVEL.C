@@ -18,6 +18,13 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+/* After K1n9_Duk3's initial release, Violet CLM modified this file in 2026.
+ * You can view changes to this specific file at:
+ * https://github.com/Violet-CLM/HocusReconstruction/commits/main/RECONSTR/HP_LEVEL.C
+ * Or a summary of overall changes to the codebase at:
+ * https://github.com/Violet-CLM/HocusReconstruction
+ */
+
 #include "HP_LEVEL.H"
 
 char *layerNames[3] = {"[BKG]", "[SLD]", "[FNC]"};	//never used!
@@ -71,6 +78,14 @@ Sint16 levelBackdropNumbers[4][10] =	//Note: same as levelTilesetNumbers
 	{ 4,  4,  5,  5,  6,  6,  7,  7,  7,  0},
 	{ 8,  8,  9,  9, 10, 10, 11, 11, 11,  0},
 	{12, 12, 13, 13, 14, 14, 15, 15, 15,  0}
+};
+
+Sint16 parTimes[4][9] = //moved out of HP_MENU.C
+{
+	{150, 300, 400, 350, 350, 350, 420, 350, 400},
+	{325, 275, 300, 350, 400, 350, 400, 375, 250},
+	{525, 450, 520, 475, 525, 450, 550, 450, 300},
+	{480, 375, 350, 300, 400, 350, 450, 400, 180}
 };
 
 // Note: This source file contains nothing but data. It was probably shared by

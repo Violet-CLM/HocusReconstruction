@@ -91,14 +91,6 @@ TTextPic finale4pics[2] =
 	{      -1,  0,  0}
 };
 
-Sint16 parTimes[4][9] =
-{
-	{150, 300, 400, 350, 350, 350, 420, 350, 400},
-	{325, 275, 300, 350, 400, 350, 400, 375, 250},
-	{525, 450, 520, 475, 525, 450, 550, 450, 300},
-	{480, 375, 350, 300, 400, 350, 450, 400, 180}
-};
-
 Sint16 menuCursorTick = 0;
 static Sint16 _dummy4 = 0;
 Sint16 newMenuPos = 0;
@@ -3319,7 +3311,7 @@ after_loop:
 	return menuresult;
 }
 
-Uint16 IntermissionScreen(Sint16 won, Sint16 total, Sint16 found)
+Uint16 IntermissionScreen(Sint16 won, Sint16 total, Sint16 found, Sint16 levelParTime)
 {
 	register Sint16 y;
 	Uint16 seconds;
@@ -3394,12 +3386,12 @@ Uint16 IntermissionScreen(Sint16 won, Sint16 total, Sint16 found)
 	if (won)
 	{
 		strcpy(strbuf, "Time to beat: ");
-		strcat(strbuf, itoa(parTimes[episode][level], numbuf, 10));
+		strcat(strbuf, itoa(levelParTime, numbuf, 10));
 		strcat(strbuf, "  Your time: ");
 		strcat(strbuf, itoa(seconds, numbuf, 10));
 		CENTER(DrawText_G, y, GRD_GREEN, strbuf);
 		y += 16;
-		if (seconds < parTimes[episode][level])
+		if (seconds < levelParTime)
 		{
 			if (skill == 0)
 			{

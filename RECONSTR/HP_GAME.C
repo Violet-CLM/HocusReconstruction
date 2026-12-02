@@ -3027,18 +3027,10 @@ Sint16 GameLoop(Sint16 demoMode, Uint16 isNewGame)
 	Sint16 x, y, pixindex, result, helpindex;
 	Uint8 levelEnded, delaytime, tiletick, jumpEnded, wasFalling;
 	Sint32 lastTickCount;
+	Uint16 levelParTime;
 
 	char homeBrewedFilepath[36];
 	char* homeBrewedFilename;
-	union {
-		Uint8 numberArray[4];
-		struct {
-			Uint8 Tileset;
-			Uint8 Background;
-			Uint8 Music;
-			Uint8 FirstElevator;
-		} named;
-	} extraHomeBrewedLevelProperties;
 	
 	result = 0;
 	
@@ -3061,55 +3053,113 @@ restart:
 	ClearScreen();
 	SetDisplayPage(1);
 
-	if (episode >= BREWED_EPISODE_OFFSET)
+	if (episode < BREWED_EPISODE_OFFSET) //normal: load all the level data from hocus.dat
+	{
+		homeBrewedFilename = NULL;
+
+		PlayMusicChunk(MUSIC01_MID + levelMusicNumbers[episode][level], true);
+
+		elevatorTile1 = levelElevatorTiles[episode][level][0];
+		elevatorTile2 = levelElevatorTiles[episode][level][1];
+		levelParTime = parTimes[episode][level];
+
+		OpenDatFile();
+		ReadDatChunk(E1L1_000 + levelNumbers[episode][level], &coordinates);
+		ReadDatChunk(E1L1_001 + levelNumbers[episode][level], &tileinfo);
+		ReadDatChunk(E1L1_002 + levelNumbers[episode][level], &messages);
+		ReadDatChunk(E1L1_003 + levelNumbers[episode][level], &teleporters);
+		ReadDatChunk(E1L1_004 + levelNumbers[episode][level], &switches);
+		ReadDatChunk(E1L1_005 + levelNumbers[episode][level], &inserts);
+		ReadDatChunk(E1L1_006 + levelNumbers[episode][level], &keyholes);
+		ReadDatChunk(E1L1_007 + levelNumbers[episode][level], &enemyinfos);
+		ReadDatChunk(E1L1_008 + levelNumbers[episode][level], &enemytriggers);
+		ReadDatChunk(E1L1_009 + levelNumbers[episode][level], mapBackLayer);
+		ReadDatChunk(E1L1_010 + levelNumbers[episode][level], mapMainLayer);
+		ReadDatChunk(E1L1_011 + levelNumbers[episode][level], mapInsertLayer);
+		ReadDatChunk(E1L1_012 + levelNumbers[episode][level], mapInfoLayer);
+	}
+	else //a home-brewed castle 
 	{
 		sprintf(homeBrewedFilepath, "Brewed\\%s\\", HomeBrewedCastleNames[episode - BREWED_EPISODE_OFFSET]);
 		homeBrewedFilename = homeBrewedFilepath + strlen(homeBrewedFilepath);
+		sprintf(homeBrewedFilename, "%u.hpm", level + 1);
+		if ((dat_fp = fopen(homeBrewedFilepath, "rb")) == NULL) //there's no (next) level in the folder
+		{
+			return level ? -1 : -2; //exit the game loop
+		}
 
-		sprintf(homeBrewedFilename, "%u.TXT", level + 1);
-		if ((dat_fp = fopen(homeBrewedFilepath, "rb")) == NULL) //no txt file found
-		{
-			return -2; //exit the game loop and show an error to the player
-		}
-		for (i = 0; i < 4; ++i) {
-			extraHomeBrewedLevelProperties.numberArray[i] = 0;
-			while (true) {
-				if (!fread(&delaytime, 1, 1, dat_fp)) //end of file
-					break;
-				if (delaytime >= '0' && delaytime <= '9') {
-					extraHomeBrewedLevelProperties.numberArray[i] *= 10;
-					extraHomeBrewedLevelProperties.numberArray[i] += delaytime - '0';
-				} else {
-					break;
-				}
-			}
-		}
-		fclose(dat_fp);
-	}
-	else
-	{
-		homeBrewedFilename = NULL;
-	}
+		fseek(dat_fp, 0, SEEK_END);
+		lastTickCount = ftell(dat_fp); //filesize
+		fseek(dat_fp, 4, SEEK_SET); //skip the "HPM " magic characters
 
-	if (config.musicOn && useMusic)
-	{
-		if (!homeBrewedFilename) //not playing a home-brewed castle right now
+		if (lastTickCount == 101574) //this file includes an extra twelve bytes of header for extra level properties not defined in hocus.dat
 		{
-			PlayMusicChunk(MUSIC01_MID + levelMusicNumbers[episode][level], true);
+			fread(&levelParTime,	sizeof(Sint16), 1, dat_fp);
+			fread(&pixindex,		sizeof(Sint16), 1, dat_fp); //tileset
+			fread(&helpindex,		sizeof(Sint16), 1, dat_fp); //backdrop
+			fread(&y,				sizeof(Sint16), 1, dat_fp); //music
+			fread(&elevatorTile1,	sizeof(Sint16), 1, dat_fp);
+			fread(&elevatorTile2,	sizeof(Sint16), 1, dat_fp);
 		}
-		else
+		else if (lastTickCount == 101562) //nothing specified in the hpm header, just make some stuff up:
 		{
-			sprintf(homeBrewedFilename, "%u.MID", extraHomeBrewedLevelProperties.named.Music);
+			levelParTime = parTimes[0][level];
+			pixindex = levelTilesetNumbers[0][level];
+			helpindex = levelBackdropNumbers[0][level];
+			y = levelMusicNumbers[0][level];
+			elevatorTile1 = elevatorTile2 = -1; //unused
+		}
+		else //unexpected length for the hpm file, possibly because it's an undocumented format and I don't know all its quirks
+		{
+			return -2;
+		}
+
+
+		if (config.musicOn && useMusic)
+		{
+			sprintf(homeBrewedFilename, "%u.MID", y + 1); //filenames are 1-indexed for the casual fan
 			if (!PlayMusicFromFile(homeBrewedFilepath, true)) //try to load this music number from a .MID in the folder
 			{ //false: MID did not exist, was too long, etc.
 				PlayMusicChunk(
-					MUSIC01_MID + min(9u, extraHomeBrewedLevelProperties.named.Music - 1), //there are only ten different music files in hocus.dat
+					MUSIC01_MID + min(9u, (Uint16)y), //there are only ten different music files in hocus.dat
 					true //looping
 				);
 			}
 		}
-	}
 
+		fread(&coordinates,		sizeof(coordinates),	1, dat_fp);
+		fread(&tileinfo,		sizeof(tileinfo),		1, dat_fp);
+		fread(&messages,		sizeof(messages),		1, dat_fp);
+		fread(&teleporters,		sizeof(teleporters),	1, dat_fp);
+		fread(&switches,		sizeof(switches),		1, dat_fp);
+		fread(&inserts,			sizeof(inserts),		1, dat_fp);
+		fread(&keyholes,		sizeof(keyholes),		1, dat_fp);
+		fread(&enemyinfos,		sizeof(enemyinfos),		1, dat_fp);
+		fread(&enemytriggers,	sizeof(enemytriggers),	1, dat_fp);
+		for (x = 0; x < LEVEL_WIDTH; ++x) {
+			for (y = 0; y < LEVEL_HEIGHT; ++y) {
+				fread(mapBackLayer, 1, 1, dat_fp);
+				fread(mapMainLayer, 1, 1, dat_fp);
+				fread(mapInsertLayer, 1, 1, dat_fp);
+				fseek(dat_fp, 1, SEEK_CUR);
+				fread(mapInfoLayer, 2, 1, dat_fp);
+				mapBackLayer += LEVEL_WIDTH;
+				mapMainLayer += LEVEL_WIDTH;
+				mapInsertLayer += LEVEL_WIDTH;
+				mapInfoLayer += LEVEL_WIDTH;
+			}
+			mapBackLayer -= LEVEL_SIZE - 1;
+			mapMainLayer -= LEVEL_SIZE - 1;
+			mapInsertLayer -= LEVEL_SIZE - 1;
+			mapInfoLayer -= LEVEL_SIZE - 1;
+		}
+		mapBackLayer -= LEVEL_WIDTH;
+		mapMainLayer -= LEVEL_WIDTH;
+		mapInsertLayer -= LEVEL_WIDTH;
+		mapInfoLayer -= LEVEL_WIDTH;
+	}
+	CloseDatFile();
+	
 	tiletick = 0;
 	levelFlashRedCountdown = 0;
 	teleportCounter = 0;
@@ -3167,74 +3217,6 @@ restart:
 	{
 		snowX[i] = -99;
 	}
-
-	if (!homeBrewedFilename) //normal: load all the level data from hocus.dat
-	{
-		elevatorTile1 = levelElevatorTiles[episode][level][0];
-		elevatorTile2 = levelElevatorTiles[episode][level][1];
-
-		OpenDatFile();
-		ReadDatChunk(E1L1_000 + levelNumbers[episode][level], &coordinates);
-		ReadDatChunk(E1L1_001 + levelNumbers[episode][level], &tileinfo);
-		ReadDatChunk(E1L1_002 + levelNumbers[episode][level], &messages);
-		ReadDatChunk(E1L1_003 + levelNumbers[episode][level], &teleporters);
-		ReadDatChunk(E1L1_004 + levelNumbers[episode][level], &switches);
-		ReadDatChunk(E1L1_005 + levelNumbers[episode][level], &inserts);
-		ReadDatChunk(E1L1_006 + levelNumbers[episode][level], &keyholes);
-		ReadDatChunk(E1L1_007 + levelNumbers[episode][level], &enemyinfos);
-		ReadDatChunk(E1L1_008 + levelNumbers[episode][level], &enemytriggers);
-		ReadDatChunk(E1L1_009 + levelNumbers[episode][level], mapBackLayer);
-		ReadDatChunk(E1L1_010 + levelNumbers[episode][level], mapMainLayer);
-		ReadDatChunk(E1L1_011 + levelNumbers[episode][level], mapInsertLayer);
-		ReadDatChunk(E1L1_012 + levelNumbers[episode][level], mapInfoLayer);
-	}
-	else //a home-brewed castle
-	{
-		if (extraHomeBrewedLevelProperties.named.FirstElevator < 240) //reasonable estimate
-			elevatorTile2 = (elevatorTile1 = extraHomeBrewedLevelProperties.named.FirstElevator) + 1; //assume that elevator tiles are always placed sequentially in the tileset, which the real Hocus code doesn't rely on, but like, come on.
-		else
-			elevatorTile1 = elevatorTile2 = -1; //unused
-
-		sprintf(homeBrewedFilename, "%u.hpm", level + 1);
-		if ((dat_fp = fopen(homeBrewedFilepath, "rb")) == NULL) //there's no next level in the folder
-		{
-			return level ? -1 : -2; //exit the game loop... ideally this would be higher up in the function, to avoid initializing quite so many variables needlessly, but it's not a big deal.
-		}
-
-		fseek(dat_fp, 4, SEEK_SET);
-		fread(&coordinates,		sizeof(coordinates),	1, dat_fp);
-		fread(&tileinfo,		sizeof(tileinfo),		1, dat_fp);
-		fread(&messages,		sizeof(messages),		1, dat_fp);
-		fread(&teleporters,		sizeof(teleporters),	1, dat_fp);
-		fread(&switches,		sizeof(switches),		1, dat_fp);
-		fread(&inserts,			sizeof(inserts),		1, dat_fp);
-		fread(&keyholes,		sizeof(keyholes),		1, dat_fp);
-		fread(&enemyinfos,		sizeof(enemyinfos),		1, dat_fp);
-		fread(&enemytriggers,	sizeof(enemytriggers),	1, dat_fp);
-		for (x = 0; x < LEVEL_WIDTH; ++x) {
-			for (y = 0; y < LEVEL_HEIGHT; ++y) {
-				fread(mapBackLayer, 1, 1, dat_fp);
-				fread(mapMainLayer, 1, 1, dat_fp);
-				fread(mapInsertLayer, 1, 1, dat_fp);
-				fseek(dat_fp, 1, SEEK_CUR);
-				fread(mapInfoLayer, 2, 1, dat_fp);
-				mapBackLayer += LEVEL_WIDTH;
-				mapMainLayer += LEVEL_WIDTH;
-				mapInsertLayer += LEVEL_WIDTH;
-				mapInfoLayer += LEVEL_WIDTH;
-			}
-			mapBackLayer -= LEVEL_SIZE - 1;
-			mapMainLayer -= LEVEL_SIZE - 1;
-			mapInsertLayer -= LEVEL_SIZE - 1;
-			mapInfoLayer -= LEVEL_SIZE - 1;
-		}
-		mapBackLayer -= LEVEL_WIDTH;
-		mapMainLayer -= LEVEL_WIDTH;
-		mapInsertLayer -= LEVEL_WIDTH;
-		mapInfoLayer -= LEVEL_WIDTH;
-	}
-	CloseDatFile();
-
 	delaytime = 0;
 
 	setmem(mapTriggeredLayer, LEVEL_SIZE, 0);
@@ -3263,9 +3245,9 @@ restart:
 	SetDrawPage(3);
 	if (homeBrewedFilename)
 	{
-		sprintf(homeBrewedFilename, "%uT.PCX", extraHomeBrewedLevelProperties.named.Tileset);
+		sprintf(homeBrewedFilename, "%uT.PCX", pixindex + 1);
 		if (!DrawPCX_File(homeBrewedFilepath)) { //file not found
-			DrawPCX_Chunk(TILES01_PCX + min(isRegisteredVersion ? 15 : 3, extraHomeBrewedLevelProperties.named.Tileset - 1), 1); //only sixteen different tilesets in hocus.dat
+			DrawPCX_Chunk(TILES01_PCX + min(isRegisteredVersion ? 15u : 3u, (Uint16)pixindex), 1); //only sixteen different tilesets in hocus.dat
 		}
 	}
 	else
@@ -3322,9 +3304,9 @@ restart:
 	drawPtr += 2000;	//leave more room for tile & sprite data
 	if (homeBrewedFilename)
 	{
-		sprintf(homeBrewedFilename, "%uB.PCX", extraHomeBrewedLevelProperties.named.Background);
+		sprintf(homeBrewedFilename, "%uB.PCX", helpindex + 1);
 		if (!DrawPCX_File(homeBrewedFilepath)) { //file not found
-			x = min(isRegisteredVersion ? 15 : 3, extraHomeBrewedLevelProperties.named.Background - 1); //only sixteen different backgrounds in hocus.dat
+			x = min(isRegisteredVersion ? 15u : 3u, (Uint16)helpindex); //only sixteen different backdrops in hocus.dat
 			DrawPCX_Chunk(BACK01_PCX + x, false);
 			LoadPaletteChunk(BACK01_PAL + x, 128, false);
 		}
@@ -4692,7 +4674,7 @@ restart:
 	}
 	if (levelDoneCountdown == 1)
 	{
-		if (IntermissionScreen(1, treasureTotal, treasureFound) == 1)
+		if (IntermissionScreen(1, treasureTotal, treasureFound, levelParTime) == 1)
 		{
 			levelEnded = end_restart;	//unreachable - IntermissionScreen() ALWAYS returns 0
 		}
@@ -4700,7 +4682,7 @@ restart:
 	}
 	if (playerDeathCountdown == 1)
 	{
-		IntermissionScreen(0, treasureTotal, treasureFound);
+		IntermissionScreen(0, treasureTotal, treasureFound, levelParTime);
 		result = 0;
 	}
 	if (levelEnded == end_restart)

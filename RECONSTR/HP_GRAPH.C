@@ -425,64 +425,6 @@ void SetCurrentPalette(void)
 	SetPalette(currPalette, 0, 0x100);
 }
 
-/*
-Note: You could merge the two DecompressPCX functions into one by passing the
-respective file pointer (dat_fp or pcx_fp) as an argument to DecompressPCX.
-*/
-void DecompressPCX_Chunk(void)
-{
-	register Sint16 x, plane;
-	Uint8 pixels[4*80];
-	Uint16 pix, y, count;
-	
-	for (y=0; y<pcxHeight; y++)
-	{
-		//un-RLE one scanline into 4 planes in buffer:
-		x=plane=0;
-		do {
-			pix = ReadByteFromDat() & 0xFF;
-			if ((pix & 0xC0) == 0xC0)
-			{
-				count = pix & 0x3F;
-				pix = ReadByteFromDat();
-				while (count--)
-				{
-					pixels[plane*80+(x >> 2)] = pix;
-					x++;
-					plane++;
-					if (plane > 3)
-					{
-						plane = 0;
-					}
-				}
-			}
-			else
-			{
-				pixels[plane*80+(x >> 2)] = pix;
-				x++;
-				plane++;
-				if (plane > 3)
-				{
-					plane = 0;
-				}
-			}
-		} while (x < pcxBytesPerLine);
-		
-		//write planes to screen memory:
-		SetWriteMode(0);
-		outp(0x3C4, 2);
-		count = y*80;
-		outp(0x3C5, 1);
-		CopyBytes(drawPtr+count, pixels+80*0, 80);
-		outp(0x3C5, 2);
-		CopyBytes(drawPtr+count, pixels+80*1, 80);
-		outp(0x3C5, 4);
-		CopyBytes(drawPtr+count, pixels+80*2, 80);
-		outp(0x3C5, 8);
-		CopyBytes(drawPtr+count, pixels+80*3, 80);
-	}
-}
-
 void DrawPCX_Chunk(Sint16 number, Sint16 applyPalette)
 {
 	register Sint16 i;
@@ -504,11 +446,11 @@ void DrawPCX_Chunk(Sint16 number, Sint16 applyPalette)
 	pcxWidth = (pcxHeader.Xmax-pcxHeader.Xmin)+1;	//useless, variable is never used
 	pcxHeight = (pcxHeader.Ymax-pcxHeader.Ymin)+1;
 	pcxBytesPerLine = pcxHeader.BytesPerLine;
-	DecompressPCX_Chunk();
+	DecompressPCX(dat_fp);
 	CloseDatFile();
 }
 
-void DecompressPCX_File(void)
+void DecompressPCX(FILE* fp)
 {
 	register Sint16 x, plane;
 	Uint8 pixels[4*80];
@@ -519,11 +461,11 @@ void DecompressPCX_File(void)
 		//un-RLE one scanline into 4 planes in buffer:
 		x=plane=0;
 		do {
-			pix = fgetc(pcx_fp) & 0xFF;
+			pix = fgetc(fp) & 0xFF;
 			if ((pix & 0xC0) == 0xC0)
 			{
 				count = pix & 0x3F;
-				pix = fgetc(pcx_fp);
+				pix = fgetc(fp);
 				while (count--)
 				{
 					pixels[plane*80+(x >> 2)] = pix;
@@ -583,7 +525,7 @@ Uint16 DrawPCX_File(char *filename)
 	pcxWidth = (pcxHeader.Xmax-pcxHeader.Xmin)+1;	//useless, variable is never used
 	pcxHeight = (pcxHeader.Ymax-pcxHeader.Ymin)+1;
 	pcxBytesPerLine = pcxHeader.BytesPerLine;
-	DecompressPCX_File();
+	DecompressPCX(pcx_fp);
 	fclose(pcx_fp);
 	return 1;
 }

@@ -36,5 +36,6 @@ extern TItemInfo iteminfos[23];
 extern Sint16 levelTilesetNumbers[4][10];
 extern Sint16 levelNumbers[4][10];
 extern Sint16 levelBackdropNumbers[4][10];
+extern Sint16 parTimes[4][9];
 
 #endif

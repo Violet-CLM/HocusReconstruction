@@ -159,7 +159,7 @@ void ShowCredits(void);
 void ShowPreviews(void);
 void ShowHelp(Uint16 isInGame);
 Sint16 IngameMenu(void);
-Uint16 IntermissionScreen(Sint16 won, Sint16 total, Sint16 found);
+Uint16 IntermissionScreen(Sint16 won, Sint16 total, Sint16 found, Sint16 levelParTime);
 void WarpScreen(void);
 
 extern Uint8 showRecordDemoOption;
