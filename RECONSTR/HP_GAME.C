@@ -3077,27 +3077,29 @@ restart:
 		ReadDatChunk(E1L1_010 + levelNumbers[episode][level], mapMainLayer);
 		ReadDatChunk(E1L1_011 + levelNumbers[episode][level], mapInsertLayer);
 		ReadDatChunk(E1L1_012 + levelNumbers[episode][level], mapInfoLayer);
+		CloseDatFile();
 	}
 	else //a home-brewed castle 
 	{
+		FILE* hpm_fp;
 		sprintf(homeBrewedFilename, "%u.hpm", level + 1);
-		if ((dat_fp = fopen(homeBrewedFilepath, "rb")) == NULL) //there's no (next) level in the folder
+		if ((hpm_fp = fopen(homeBrewedFilepath, "rb")) == NULL) //there's no (next) level in the folder
 		{
 			return level ? -1 : -2; //exit the game loop
 		}
 
-		fseek(dat_fp, 0, SEEK_END);
-		lastTickCount = ftell(dat_fp); //filesize
-		fseek(dat_fp, 4, SEEK_SET); //skip the "HPM " magic characters
+		fseek(hpm_fp, 0, SEEK_END);
+		lastTickCount = ftell(hpm_fp); //filesize
+		fseek(hpm_fp, 4, SEEK_SET); //skip the "HPM " magic characters
 
 		if (lastTickCount == 101574) //this file includes an extra twelve bytes of header for extra level properties not defined in hocus.dat
 		{
-			fread(&levelParTime,	sizeof(Sint16), 1, dat_fp);
-			fread(&pixindex,		sizeof(Sint16), 1, dat_fp); //tileset
-			fread(&helpindex,		sizeof(Sint16), 1, dat_fp); //backdrop
-			fread(&y,				sizeof(Sint16), 1, dat_fp); //music
-			fread(&elevatorTile1,	sizeof(Sint16), 1, dat_fp);
-			fread(&elevatorTile2,	sizeof(Sint16), 1, dat_fp);
+			fread(&levelParTime,	sizeof(Sint16), 1, hpm_fp);
+			fread(&pixindex,		sizeof(Sint16), 1, hpm_fp); //tileset
+			fread(&helpindex,		sizeof(Sint16), 1, hpm_fp); //backdrop
+			fread(&y,				sizeof(Sint16), 1, hpm_fp); //music
+			fread(&elevatorTile1,	sizeof(Sint16), 1, hpm_fp);
+			fread(&elevatorTile2,	sizeof(Sint16), 1, hpm_fp);
 		}
 		else if (lastTickCount == 101562) //nothing specified in the hpm header, just make some stuff up:
 		{
@@ -3112,7 +3114,6 @@ restart:
 			return -2;
 		}
 
-
 		if (config.musicOn && useMusic)
 		{
 			sprintf(homeBrewedFilename, "%u.MID", y + 1); //filenames are 1-indexed for the casual fan
@@ -3125,22 +3126,22 @@ restart:
 			}
 		}
 
-		fread(&coordinates,		sizeof(coordinates),	1, dat_fp);
-		fread(&tileinfo,		sizeof(tileinfo),		1, dat_fp);
-		fread(&messages,		sizeof(messages),		1, dat_fp);
-		fread(&teleporters,		sizeof(teleporters),	1, dat_fp);
-		fread(&switches,		sizeof(switches),		1, dat_fp);
-		fread(&inserts,			sizeof(inserts),		1, dat_fp);
-		fread(&keyholes,		sizeof(keyholes),		1, dat_fp);
-		fread(&enemyinfos,		sizeof(enemyinfos),		1, dat_fp);
-		fread(&enemytriggers,	sizeof(enemytriggers),	1, dat_fp);
+		fread(&coordinates,		sizeof(coordinates),	1, hpm_fp);
+		fread(&tileinfo,		sizeof(tileinfo),		1, hpm_fp);
+		fread(&messages,		sizeof(messages),		1, hpm_fp);
+		fread(&teleporters,		sizeof(teleporters),	1, hpm_fp);
+		fread(&switches,		sizeof(switches),		1, hpm_fp);
+		fread(&inserts,			sizeof(inserts),		1, hpm_fp);
+		fread(&keyholes,		sizeof(keyholes),		1, hpm_fp);
+		fread(&enemyinfos,		sizeof(enemyinfos),		1, hpm_fp);
+		fread(&enemytriggers,	sizeof(enemytriggers),	1, hpm_fp);
 		for (x = 0; x < LEVEL_WIDTH; ++x) {
 			for (y = 0; y < LEVEL_HEIGHT; ++y) {
-				fread(mapBackLayer, 1, 1, dat_fp);
-				fread(mapMainLayer, 1, 1, dat_fp);
-				fread(mapInsertLayer, 1, 1, dat_fp);
-				fseek(dat_fp, 1, SEEK_CUR);
-				fread(mapInfoLayer, 2, 1, dat_fp);
+				fread(mapBackLayer, 1, 1, hpm_fp);
+				fread(mapMainLayer, 1, 1, hpm_fp);
+				fread(mapInsertLayer, 1, 1, hpm_fp);
+				fseek(hpm_fp, 1, SEEK_CUR);
+				fread(mapInfoLayer, 2, 1, hpm_fp);
 				mapBackLayer += LEVEL_WIDTH;
 				mapMainLayer += LEVEL_WIDTH;
 				mapInsertLayer += LEVEL_WIDTH;
@@ -3155,8 +3156,9 @@ restart:
 		mapMainLayer -= LEVEL_WIDTH;
 		mapInsertLayer -= LEVEL_WIDTH;
 		mapInfoLayer -= LEVEL_WIDTH;
+
+		fclose(hpm_fp);
 	}
-	CloseDatFile();
 	
 	tiletick = 0;
 	levelFlashRedCountdown = 0;

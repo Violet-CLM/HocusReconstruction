@@ -328,7 +328,7 @@ Sint8 HomeBrewedCastlesMenu(void) {
 					if (!stat("1.hpm", &fileExists))
 						memcpy(homeBrewedCastleNames[numberOfBrews++], findResults.ff_name, 13); //these are fixed-size char arrays, so why bother with strcpy
 					chdir("../");
-					if (numberOfBrews >= 128) //arbitrary, ridiculously high maximum number of fan episodes
+					if (numberOfBrews == 255u) //arbitrary, ridiculously high maximum number of fan episodes
 						break;
 				}
 			}
@@ -338,7 +338,7 @@ Sint8 HomeBrewedCastlesMenu(void) {
 	}
 
 	if (numberOfBrews == 0) //something went wrong
-		return -1;
+		return false;
 
 	menuLines[0] = "Select a Home Brew";
 
