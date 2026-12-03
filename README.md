@@ -82,23 +82,13 @@ To make your own home-brewed castles for distribution, you'll need [Hisymak's Ho
 
 The first level in your castle should be named `1.hpm`. The second should be named `2.hpm`, and so on. There's no need to explicitly specify how many levels there are: once Hocus.exe can't find the next sequentially numbered `hpm` file, it'll just return to the main menu.
 
-You'll also need to create a text file `1.txt` (or `2.txt` for `2.hpm`, and so on). This lets you set four properties that are not supported by Hisymak's hpm files.
+Besides the layouts in hpm files, levels are also built from three external resources: a tileset image, a backdrop image, and a music file.
 
-Your txt file must contain **four numbers, each separated by one non-digit character**. For example:
+`hocus.dat` comes with sixteen tilesets, sixteen backdrops, and eleven musics (or fewer in the shareware version). You can use the level editor to choose any of these. But you can also include your own by adding `pcx` or `mid` files in the same folder as your `hpm` file/s.
 
-```
-1 5 2 255
-```
+Tilesets, backdrops, and music should be named as `#T.pcx`, `#B.pcx`, and `#.mid` respectively. So for example, if you set your level to use the first tileset ("Mushroom"), and your folder has a `1T.pcx` file, your level will use `1T.pcx`; if that file does not exist, your level will use the game's normal first tileset instead. If your level uses the second background in the editor, and your folder has a `2B.pcx`, it'll use that image instead. And so on.
 
-The numbers are, in order: **tileset**, **background**, **music**, and **elevator tile**.
-
-In the above case, the level uses **tileset 1**. That's the green and purple castle from the first two levels of the first episode. But if you place a 320x200 `1T.pcx` in your episode folder, then all your levels will use `1T.pcx` instead of Hocus's original tileset 1.
-
-Similarly, `5` uses the cloudy background from the first two levels of the second episode, unless you have a 320x200 `1B.pcx`. And `2` uses the game's second music track, unless you have a `2.mid`.
-
-If you want to keep all the game's normal tilesets, backgrounds, and/or music tracks available, just use higher numbers, like `50` for `50T.pcx` or whatever.
-
-The final number is the tile ID for the left half of the elevator in this level's tileset. For example, in tileset 11 (the haunted mansion), the elevator is the first two tiles on the third row of tiles. Each row is 20 tiles wide, so the elevator tile ID is 40 (20x2). If you don't want your level to use elevators, just pick a number higher than the number of tiles in the tileset.
+This mod supports tileset/backdrop/music numbers higher than 16/11, but the level editor does not. Fortunately, you're unlikely to need more than sixteen different tilesets in a single episode.
 
 ### Level Editing Limitations
 
@@ -106,11 +96,9 @@ Hisymak's level editor is not open source and [they haven't been online at PCKF]
 
 The level editor doesn't support the item types added in this mod (invincibility, smart bomb, save point, flip gravity).
 
-Some features offered by the level editor--notably replacement sprites, and level par times--are not currently supported by this mod.
+Conversely, some features offered by the level editor--notably replacement sprites--are not currently supported by this mod.
 
-And finally, creating two separate files per level, `hpm` and `txt`, is just not very user-friendly.
-
-Hisymak, please contact me, I'd love to work out something better than this cobbled-together setup, let's make Hocus levels as easy to make and distribute as we possibly can!
+Hisymak, please contact me, let's make Hocus levels as easy to make and distribute as we possibly can!
 
 ## Compilation
 
