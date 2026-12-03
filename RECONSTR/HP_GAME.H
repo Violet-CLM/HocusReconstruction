@@ -175,6 +175,9 @@ extern Sint16 tick5;
 extern Sint16 tick1;
 */
 
+extern char homeBrewedFilepath[36];
+extern char* homeBrewedFilename;
+
 // Functions:
 
 void SpawnParticles(Sint16 x, Sint16 y);

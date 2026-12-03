@@ -277,8 +277,6 @@ Uint8 starDeltaBright[NUMSTARS];
 // Stuff related to the Home-Brewed Castles menu:
 //////////////
 
-char HomeBrewedCastleNames[128][13];
-
 Sint16 AtLeastOneHomeBrewedCastle(void) { //returns true if your Hocus folder has a "Brewed" subfolder containing at least one subfolder containing a file named "1.hpm" (the first level of a home-brewed castle)
 	struct stat fileExists;
 	struct ffblk findResults;
@@ -316,6 +314,8 @@ Sint8 HomeBrewedCastlesMenu(void) {
 	Uint8 showNextPage;
 	Sint8 i;
 
+	char(*homeBrewedCastleNames)[13] = buffer_64000; //there's a whole lot of allocated memory in this buffer, so let's use it to temporarily store some folder names
+
 	menuHasHeadline = 1; //the first menuLines entry is a header text
 	menuBottomIndex = 1; //I don't actually know what this does
 	newMenuPos = 0;
@@ -326,7 +326,7 @@ Sint8 HomeBrewedCastlesMenu(void) {
 			if ((findResults.ff_attrib & FA_DIREC) && (findResults.ff_name[0] != '.')) {
 				if (!chdir(findResults.ff_name)) {
 					if (!stat("1.hpm", &fileExists))
-						memcpy(HomeBrewedCastleNames[numberOfBrews++], findResults.ff_name, 13); //these are fixed-size char arrays, so why bother with strcpy
+						memcpy(homeBrewedCastleNames[numberOfBrews++], findResults.ff_name, 13); //these are fixed-size char arrays, so why bother with strcpy
 					chdir("../");
 					if (numberOfBrews >= 128) //arbitrary, ridiculously high maximum number of fan episodes
 						break;
@@ -353,7 +353,7 @@ Sint8 HomeBrewedCastlesMenu(void) {
 			showNextPage = false;
 		}
 		for (i = 0; i < menuNumLines; ++i)
-			menuLines[i + 1] = HomeBrewedCastleNames[i + firstBrewToShow];
+			menuLines[i + 1] = homeBrewedCastleNames[i + firstBrewToShow];
 		menuNumLines += 1; //for the "Select a Home Brew" header
 		if (showNextPage)
 			menuLines[menuNumLines++] = "Next Page";
@@ -366,13 +366,16 @@ Sint8 HomeBrewedCastlesMenu(void) {
 		episodeMenuPos = 4; //don't save the menu pos in this menu, only remember where it was from the episode selection menu
 
 		if (i == -1) //pressed Esc
-			return -1;
+			return false;
 		else if (showNextPage && i == BREWS_PER_PAGE) //selected Next Page
 			firstBrewToShow += BREWS_PER_PAGE;
 		else if (firstBrewToShow && i == menuNumLines - 2) //selected Prev Page
 			firstBrewToShow -= BREWS_PER_PAGE;
-		else //selected a regular item, time to play that specific home brew!
-			return i + firstBrewToShow;
+		else { //selected a regular item, time to play that specific home brew!
+			sprintf(homeBrewedFilepath, "Brewed\\%s\\", homeBrewedCastleNames[i + firstBrewToShow]);
+			homeBrewedFilename = homeBrewedFilepath + strlen(homeBrewedFilepath);
+			return true;
+		}
 	}
 }
 

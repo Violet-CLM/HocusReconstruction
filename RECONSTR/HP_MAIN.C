@@ -239,7 +239,6 @@ Uint16 noAudio;
 Uint8 *musicBuffer;
 Sint16 pcPriority;
 Uint8 *vocSounds[16];
-Uint8 *ptrs[16];	//never used! (maybe 32 slots for pcSounds?)
 Sint16 *pcSounds[16];
 Sint16 pcSoundNumber;
 Sint16 pcSoundIndex;
@@ -568,11 +567,10 @@ Check for command line options! The original game did not use them.
 				else
 				{
 					if (menuResult == 4) { //even allowed in shareware versions
-						menuResult = HomeBrewedCastlesMenu();
-						if (menuResult == -1)
+						if (!HomeBrewedCastlesMenu())
 							break;
-						//else will return an index to the HomeBrewedCastleNames array
-						episode = menuResult + BREWED_EPISODE_OFFSET; //used for signalling to HP_GAME.C later which files to read
+						//else homeBrewedFilepath was configured and we can continue
+						episode = EPISODE_BREWED; //used for signalling to HP_GAME.C later which files to read
 					} else {
 						episode = menuResult;
 					}
@@ -602,7 +600,7 @@ play_loop:
 play_loop_check:
 						if (gameResult == 1)
 						{
-							if (level == 8 && episode < BREWED_EPISODE_OFFSET)
+							if (level == 8 && episode != EPISODE_BREWED)
 							{
 								WarpScreen();
 								if (episode == 0)
@@ -630,7 +628,7 @@ play_loop_check:
 						}
 						else if (gameResult == -1)
 						{
-							if (episode < BREWED_EPISODE_OFFSET) {
+							if (episode != EPISODE_BREWED) {
 								i = CheckHighscore(episode, score);
 								if (i)
 									EnterHighscore(episode, i - 1);

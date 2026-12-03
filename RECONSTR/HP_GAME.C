@@ -282,6 +282,9 @@ Sint16 enemyshotSpeedY[MAX_ENEMYSHOTS];
 Sint16 enemyshotSeeking[MAX_ENEMYSHOTS];
 Sint16 enemyshotZero[MAX_ENEMYSHOTS];
 
+char homeBrewedFilepath[36];
+char* homeBrewedFilename; //gets set to partway through homeBrewedFilepath, after the end of the folder information
+
 /*
 =============================================================================
 
@@ -2547,7 +2550,7 @@ void CheckTiles(void)
 				if (iteminfos[infoval].heal && playerHealth < 100)
 				{
 					PlaySound(SND_HEAL);
-					keep = keep_remove_until_respawn_at_savepoint;
+					keep = 2;
 				}
 				else if (iteminfos[infoval].heal)
 				{
@@ -3028,9 +3031,6 @@ Sint16 GameLoop(Sint16 demoMode, Uint16 isNewGame)
 	Uint8 levelEnded, delaytime, tiletick, jumpEnded, wasFalling;
 	Sint32 lastTickCount;
 	Uint16 levelParTime;
-
-	char homeBrewedFilepath[36];
-	char* homeBrewedFilename;
 	
 	result = 0;
 	
@@ -3053,7 +3053,7 @@ restart:
 	ClearScreen();
 	SetDisplayPage(1);
 
-	if (episode < BREWED_EPISODE_OFFSET) //normal: load all the level data from hocus.dat
+	if (episode != EPISODE_BREWED) //normal: load all the level data from hocus.dat
 	{
 		homeBrewedFilename = NULL;
 
@@ -3080,8 +3080,6 @@ restart:
 	}
 	else //a home-brewed castle 
 	{
-		sprintf(homeBrewedFilepath, "Brewed\\%s\\", HomeBrewedCastleNames[episode - BREWED_EPISODE_OFFSET]);
-		homeBrewedFilename = homeBrewedFilepath + strlen(homeBrewedFilepath);
 		sprintf(homeBrewedFilename, "%u.hpm", level + 1);
 		if ((dat_fp = fopen(homeBrewedFilepath, "rb")) == NULL) //there's no (next) level in the folder
 		{

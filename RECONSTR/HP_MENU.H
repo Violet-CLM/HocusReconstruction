@@ -60,7 +60,7 @@ enum {GRD_NOTHING=0, GRD_BLUE, GRD_RED, GRD_GREEN, GRD_WHITE, GRD_GOLD, GRD_PINK
 
 #endif
 
-#define BREWED_EPISODE_OFFSET 100
+#define EPISODE_BREWED 4 //any number would do, so long as it's not 0 1 2 or 3, which are the normal episodes
 
 //////////
 // Types:
