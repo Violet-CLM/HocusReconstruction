@@ -310,13 +310,13 @@ void ClearRectFast(Sint16 minX, Sint16 minY, Sint16 maxX, Sint16 maxY)	//never u
 
 Sint16 ReadPixel(Sint16 x, Sint16 y)
 {
-	SetReadMap(x % 4);	//x & 3 would be faster
+	SetReadMap(x & 3);
 	return (drawPtr+y*80)[x/4];
 }
 
 void DrawPixel(Sint16 x, Sint16 y, Uint16 color)
 {
-	SetPlaneMask(1 << (x % 4));	//x & 3 would be faster
+	SetPlaneMask(1 << (x & 3));
 	(drawPtr+y*80)[x >> 2] = color;
 }
 
@@ -443,7 +443,7 @@ void DrawPCX_Chunk(Sint16 number, Sint16 applyPalette)
 		SetPalette(currPalette, 0, 0x100);
 	}
 	SeekDat(offset+128);
-	pcxWidth = (pcxHeader.Xmax-pcxHeader.Xmin)+1;	//useless, variable is never used
+	pcxWidth = (pcxHeader.Xmax-pcxHeader.Xmin)+1;
 	pcxHeight = (pcxHeader.Ymax-pcxHeader.Ymin)+1;
 	pcxBytesPerLine = pcxHeader.BytesPerLine;
 	DecompressPCX(dat_fp);
@@ -504,9 +504,9 @@ void DecompressPCX(FILE* fp)
 	}
 }
 
-Uint16 DrawPCX_File(char *filename)
+Uint16 DrawPCX_File(char *filename, Uint16 drawToBufferInsteadOfVGA)
 {
-	register Sint16 i;
+	register Sint16 i, pix;
 	
 	pcx_fp = fopen(filename, "rb");
 	if (!pcx_fp)
@@ -522,11 +522,46 @@ Uint16 DrawPCX_File(char *filename)
 		currPalette[i] >>= 2;
 	}
 	fseek(pcx_fp, 128, SEEK_SET);
-	pcxWidth = (pcxHeader.Xmax-pcxHeader.Xmin)+1;	//useless, variable is never used
+	pcxWidth = (pcxHeader.Xmax-pcxHeader.Xmin)+1;
 	pcxHeight = (pcxHeader.Ymax-pcxHeader.Ymin)+1;
 	pcxBytesPerLine = pcxHeader.BytesPerLine;
-	DecompressPCX(pcx_fp);
+	if (!drawToBufferInsteadOfVGA)
+	{
+		DecompressPCX(pcx_fp);
+	}
+	else
+	{
+		Uint8* bufferPtr = buffer_64000;
+		i = 0;
+		do
+		{
+			Uint16 x = 0;
+			do {
+				pix = fgetc(pcx_fp) & 0xFF;
+				if ((pix & 0xC0) == 0xC0)
+				{
+					Uint16 count = pix & 0x3F;
+					pix = fgetc(pcx_fp);
+					while (count--)
+					{
+						*bufferPtr++ = pix;
+						++x;
+					}
+				}
+				else
+				{
+					*bufferPtr++ = pix;
+					++x;
+				}
+			} while (x < pcxWidth);
+			fseek(pcx_fp, pcxBytesPerLine - pcxWidth, SEEK_CUR);
+		} while (++i < pcxHeight);
+	}
 	fclose(pcx_fp);
+
+	//pcx_fp = fopen("64000.bin", "w+b"); //debug
+	//fwrite(buffer_64000, 64000, 1, pcx_fp);
+	//fclose(pcx_fp);
 	return 1;
 }
 

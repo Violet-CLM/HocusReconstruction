@@ -1512,7 +1512,6 @@ void LoadSprites(void)
 	register Sint16 i;
 	register Uint16 off;
 	Uint16 spritenum;
-	Uint16 endoff;
 	
 	OpenDatFile();
 	
@@ -1526,26 +1525,108 @@ void LoadSprites(void)
 		SeekDatChunk(SPRITES_SPR);
 		fseek(dat_fp, spritenum*sizeof(TSpriteInfo), SEEK_CUR);
 		fread(&spriteinfo[i], sizeof(TSpriteInfo), 1, dat_fp);
-		
-		// read the sprite layout data:
-		SeekDatChunk(SPRITES_SPR);
-		fseek(dat_fp, spriteinfo[i].offset, SEEK_CUR);
-		fread(spriteLayouts[i], spriteinfo[i].layoutSize, 1, dat_fp);
-		
+
 		// load the sprite's pixel data into our big buffer
 		// and then copy it into VGA memory:
 		SetDrawPage(2);
 		drawPtr += pixOffSpritestart;
-		fread(buffer_64000, spriteinfo[i].pixelsSize, 1, dat_fp);
 		SetWriteMode(0);
 		spriteOffsets[i] = pixOffLineardata >> 2;
-		endoff = pixOffLineardata + spriteinfo[i].pixelsSize;
-		for (off=pixOffLineardata; off<endoff; off++)
-		{
-			DrawPixel(off % 320, off / 320, *(buffer_64000+off-pixOffLineardata));
+
+		if (spritenum == SPR_PLAYER && DrawPCX_File("GFXMods\\Beta\\0S.pcx", true)) //&& todo
+		{ //load a pcx into VGA in hocus sprite format, lots of referencing https://moddingwiki.shikadi.net/wiki/Hocus_Pocus_Sprite_Format happened here
+			Uint8 oldMask = 0;
+			Uint8* layout = spriteLayouts[i];
+			Uint8* startOfFrame = buffer_64000;
+			Uint8 frameWidth = spriteinfo[i].width * 4;
+
+			Uint8* src;
+			Uint16 dir;
+			Uint8 frameID;
+			Uint8 mask;
+			Uint16 y, x;
+			Uint8 i;
+
+			off = pixOffLineardata;
+			spriteinfo[i].pixelsSize = 0; //overwrite whatever was in here from the hocus.dat version of this spritesheet
+
+			//at this point, the pcx image is in buffer_64000; layout is ready to write the layout codebytes; and DrawPixel can be used to, uh... draw pixels. Let's give this a try.
+
+			for (dir = 0; dir < 2; ++dir) {
+				for (frameID = 0; frameID < 13; ++frameID) { //todo? this is only true for the player
+					spriteinfo[i].layoutStarts[dir][frameID] = layout - spriteLayouts[i];
+					spriteinfo[i].pixelsStarts[dir][frameID] = (off - pixOffLineardata) / 4;
+					for (mask = 15; mask != 0; --mask) {
+						Uint8* src = startOfFrame;
+						Uint16 skip = 0;
+						for (y = 0; y < spriteinfo[i].height; ++y) {
+							for (x = 0; x < frameWidth; x += 4) {
+								if (mask == (
+									((src[0] == 255) ? 0 : 1) |
+									((src[1] == 255) ? 0 : 2) |
+									((src[2] == 255) ? 0 : 4) |
+									((src[3] == 255) ? 0 : 8)
+								)) {
+									if (mask != oldMask) {
+										oldMask = mask;
+										*layout++ = 0; //change mask
+										*layout++ = mask;
+									}
+									if (skip) {
+										*layout++ = 1; //skip
+										*layout++ = skip;
+										*layout++ = skip >> 8;
+									}
+
+									DrawPixel(off % 320, off / 320, *src++);
+									++off;
+									DrawPixel(off % 320, off / 320, *src++);
+									++off;
+									DrawPixel(off % 320, off / 320, *src++);
+									++off;
+									DrawPixel(off % 320, off / 320, *src++);
+									++off;
+
+									spriteinfo[i].pixelsSize += 4;
+									skip = 0;
+									*layout++ = 2; //draw
+								} else {
+									src += 4;
+									++skip;
+								}
+							} //end x loop
+							src += pcxWidth - frameWidth;
+							skip += 80 - spriteinfo[i].width;
+						} //end y loop
+					} //end loop through 15 masks
+					*layout++ = 3; //done
+					startOfFrame += frameWidth; //next column of frames
+				} //end loop through 13 frames
+				startOfFrame += (pcxWidth - frameWidth * 13); //end of row of pixels
+				startOfFrame += pcxWidth * (spriteinfo[i].height - 1); //next row of frames
+			} //end loop through 2 directions
+			drawPtr -= pixOffSpritestart;
+			pixOffLineardata += spriteinfo[i].pixelsSize;
+			spriteinfo[i].layoutSize = layout - spriteLayouts[i];
 		}
-		drawPtr -= pixOffSpritestart;
-		pixOffLineardata += spriteinfo[i].pixelsSize;
+		else
+		{
+			Uint16 endoff;
+
+			// read the sprite layout data:
+			SeekDatChunk(SPRITES_SPR);
+			fseek(dat_fp, spriteinfo[i].offset, SEEK_CUR);
+			fread(spriteLayouts[i], spriteinfo[i].layoutSize, 1, dat_fp);
+
+			fread(buffer_64000, spriteinfo[i].pixelsSize, 1, dat_fp);
+			endoff = pixOffLineardata + spriteinfo[i].pixelsSize;
+			for (off=pixOffLineardata; off<endoff; off++)
+			{
+				DrawPixel(off % 320, off / 320, *(buffer_64000+off-pixOffLineardata));
+			}
+			drawPtr -= pixOffSpritestart;
+			pixOffLineardata += spriteinfo[i].pixelsSize;
+		}
 	}
 	CloseDatFile();
 }
@@ -3246,7 +3327,7 @@ restart:
 	if (homeBrewedFilename)
 	{
 		sprintf(homeBrewedFilename, "%uT.PCX", pixindex + 1);
-		if (!DrawPCX_File(homeBrewedFilepath)) { //file not found
+		if (!DrawPCX_File(homeBrewedFilepath, false)) { //file not found
 			DrawPCX_Chunk(TILES01_PCX + min(isRegisteredVersion ? 15u : 3u, (Uint16)pixindex), 1); //only sixteen different tilesets in hocus.dat
 		}
 	}
@@ -3305,7 +3386,7 @@ restart:
 	if (homeBrewedFilename)
 	{
 		sprintf(homeBrewedFilename, "%uB.PCX", helpindex + 1);
-		if (!DrawPCX_File(homeBrewedFilepath)) { //file not found
+		if (!DrawPCX_File(homeBrewedFilepath, false)) { //file not found
 			x = min(isRegisteredVersion ? 15u : 3u, (Uint16)helpindex); //only sixteen different backdrops in hocus.dat
 			DrawPCX_Chunk(BACK01_PCX + x, false);
 			LoadPaletteChunk(BACK01_PAL + x, 128, false);
