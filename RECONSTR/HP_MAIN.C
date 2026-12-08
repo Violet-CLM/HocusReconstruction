@@ -575,6 +575,7 @@ Check for command line options! The original game did not use them.
 						episode = menuResult;
 					}
 					level = 0;
+					GraphicsModMenu(); //return vaue doesn't really matter, either it sets graphicsModFilename or it doesn't
 					menuResult = SkillMenu();
 					if (menuResult != -1)
 					{

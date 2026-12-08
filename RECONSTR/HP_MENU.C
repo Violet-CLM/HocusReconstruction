@@ -250,7 +250,7 @@ Uint16 menuJoyDelay = 0;
 
 Uint8 backupPalette[0x300];
 Sint16 menuCursorX;
-Sint16 menuCursorYs[20];	//only 10 slots required since there are only 10 slots in menuLines
+Sint16 menuCursorYs[10];
 Sint16 menuPos;
 Sint16 menuNumOptions;
 Sint16 menuNumber;
@@ -302,33 +302,27 @@ Sint16 AtLeastOneHomeBrewedCastle(void) { //returns true if your Hocus folder ha
 	return result;
 }
 
-Sint8 HomeBrewedCastlesMenu(void) {
+typedef char subfolder[13];
+
+Uint8 GetNumberOfSubSubFolders(const char* subfolderName, const char* filename, Uint8 maxFolders) {
+	Uint8 resultNumber = 0;
+	subfolder* resultNames;
+
 	struct stat fileExists;
 	struct ffblk findResults;
 	int fileFound;
 
-#define BREWS_PER_PAGE 6 //somewhat arbitrary, though Hocus's menu-drawing code does have an actual line limit, and there's also a header line, and up to two other lines ("Next Page" and "Prev Page")
+	resultNames = (subfolder*)buffer_64000; //there's a whole lot of allocated memory in this buffer, so let's use it to temporarily store some folder names
 
-	Uint8 numberOfBrews = 0;
-	Uint8 firstBrewToShow = 0; //effectively which page you're on
-	Uint8 showNextPage;
-	Sint8 i;
-
-	char(*homeBrewedCastleNames)[13] = buffer_64000; //there's a whole lot of allocated memory in this buffer, so let's use it to temporarily store some folder names
-
-	menuHasHeadline = 1; //the first menuLines entry is a header text
-	menuBottomIndex = 1; //I don't actually know what this does
-	newMenuPos = 0;
-
-	if (!chdir("Brewed")) { //pretty similar code to AtLeastOneHomeBrewedCastle above, but instead of stopping at the first folder with a "1.hpm" here we want to record them all one by one
+	if (!chdir(subfolderName)) { //pretty similar code to AtLeastOneHomeBrewedCastle above, but instead of stopping at the first folder with a "1.hpm" here we want to record them all one by one
 		fileFound = findfirst("*", &findResults, FA_DIREC);
 		while (!fileFound) {
 			if ((findResults.ff_attrib & FA_DIREC) && (findResults.ff_name[0] != '.')) {
 				if (!chdir(findResults.ff_name)) {
-					if (!stat("1.hpm", &fileExists))
-						memcpy(homeBrewedCastleNames[numberOfBrews++], findResults.ff_name, 13); //these are fixed-size char arrays, so why bother with strcpy
+					if (!stat(filename, &fileExists))
+						memcpy(resultNames[resultNumber++], findResults.ff_name, 13); //these are fixed-size char arrays, so why bother with strcpy
 					chdir("../");
-					if (numberOfBrews == 255u) //arbitrary, ridiculously high maximum number of fan episodes
+					if (resultNumber == maxFolders) //whatever context is calling this function can't, or doesn't want to, display more folders than this
 						break;
 				}
 			}
@@ -337,10 +331,28 @@ Sint8 HomeBrewedCastlesMenu(void) {
 		chdir("../");
 	}
 
+	return resultNumber;
+}
+
+Sint8 HomeBrewedCastlesMenu(void) {
+	Uint8 firstBrewToShow = 0; //effectively which page you're on
+	Uint8 showNextPage;
+	register Sint8 i;
+
+	subfolder* homeBrewedCastleNames;
+
+	Uint8 numberOfBrews = GetNumberOfSubSubFolders("Brewed", "1.hpm", 255u);
 	if (numberOfBrews == 0) //something went wrong
 		return false;
 
+	menuHasHeadline = 1; //the first menuLines entry is a header text
+	menuBottomIndex = 1; //I don't actually know what this does
+	newMenuPos = 0;
+
 	menuLines[0] = "Select a Home Brew";
+	homeBrewedCastleNames = (subfolder*)buffer_64000;
+
+#define BREWS_PER_PAGE 6 //somewhat arbitrary, though Hocus's menu-drawing code does have an actual line limit, and there's also a header line, and up to two other lines ("Next Page" and "Prev Page")
 
 	while (true) { //this loop covers the possibility of multiple pages of home brews: each time the loop resets, a different list of brew names gets drawn to the screen.
 		menuNumLines = numberOfBrews - firstBrewToShow; //firstBrewToShow is effectively which page you're on, every time you choose Next Page then it gets BREWS_PER_PAGE added to it.
@@ -1839,6 +1851,143 @@ void GameSpeedMenu(void)
 		}
 		DrawStarfield();
 	}
+}
+
+
+Sint16 GraphicsModMenu(void)
+{
+	register Sint16 i;
+
+	Uint16 xStep, selected;
+
+	subfolder* skinNames;
+	Uint16 menuCursorXs[10];
+
+	Uint16 numberOfSkins = GetNumberOfSubSubFolders("GFXMods", "0S.pcx", 9u) + 1; //+ 1 because Hocus himself is a skin, but is stored in hocus.dat instead of a separate pcx
+	if (numberOfSkins == 1) { //none were installed
+		graphicsModFilename = NULL;
+		return 0;
+	}
+	skinNames = (subfolder*)buffer_64000; //there's a whole lot of allocated memory in this buffer, so let's use it to temporarily store some folder names
+
+	xStep = 320 / (min(5u, numberOfSkins) + 1);
+
+	SetToBlack();
+	SetDrawPage(0);
+	ClearScreen();
+	SetDisplayPage(0);
+
+	DrawText_G((320 - TextWidth("Pick a Character")) / 2, 65, GRD_GOLD, "Pick a Character");
+
+	//max five characters per row
+	//max two rows
+	// 
+	//draw menu options:
+	{
+		Uint16 x = xStep;
+		Uint16 y = (numberOfSkins > 5) ? 110 : 135;
+		i = 0;
+		do {
+			char* skinName = (i == 0) ? "Hocus" : skinNames[i - 1];
+			DrawText_G(menuCursorXs[i] = (x - TextWidth(skinName) / 2), menuCursorYs[i] = y, GRD_GREEN, skinName);
+			menuCursorXs[i] -= 16; //so the cursor animation doesn't overlap the start of the text
+			menuCursorYs[i] -= 4; //so it's more verticaly centered with the text
+			if (i == 4) {
+				x = xStep;
+				y += 48;
+			} else {
+				x += xStep;
+			}
+		} while (++i < numberOfSkins);
+	}
+
+	MENUFRAME(9); //instructions to the user to press up/down/left/right/enter
+	FadeFromBlack(20);
+	
+	selected = 0; //Hocus by default
+
+	while (kbhit())
+		getch();
+	for (;;)
+	{
+		Uint16 lastSelected = selected;
+		unsigned char c = HandleJoystick();
+		if (c == JOY_RIGHT)
+		{
+			c = KEY_RIGHT;
+			goto check_right;
+		}
+		else if ( c == JOY_UP)
+		{
+			c = KEY_UP;
+			goto check_up;
+		}
+		else if (c == JOY_LEFT)
+		{
+			c = KEY_LEFT;
+			goto check_left;
+		}
+		else if (c == JOY_DOWN)
+		{
+			c = KEY_DOWN;
+			goto check_down;
+		}
+		else if (c == JOY_BTN1 || c == JOY_BTN2)
+		{
+			break;
+		}
+		else if (kbhit())
+		{
+			c = getch();
+			if (!c)
+			{
+				c = getch();
+				if (c == KEY_RIGHT) {
+				check_right:
+					if (numberOfSkins > selected + 1) {
+						if (selected != 4)
+							selected += 1;
+					}
+				} else if (c == KEY_UP) {
+				check_up:
+					if (numberOfSkins > 5 && selected >= 5)
+						selected -= 5;
+				} else if (c == KEY_LEFT) {
+				check_left:
+					if (selected != 0 && selected != 5)
+						selected -= 1;
+				} else if (c == KEY_DOWN) {
+				check_down:
+					if (numberOfSkins > 5 && selected < 5)
+						selected = max(selected + 5, numberOfSkins - 1);
+				}
+			}
+			else
+			{
+				c = toupper(c);
+				if (c == CHAR_ESCAPE || c == CHAR_ENTER)
+				{
+					if (c == CHAR_ESCAPE)
+						selected = 0; //default back to Hocus
+					break;
+				}
+			}
+			if (selected != lastSelected) {
+				ClearRect(menuCursorXs[lastSelected], menuCursorYs[lastSelected], (menuCursorXs[lastSelected]) + 15, menuCursorYs[lastSelected] + 14);
+				lastSelected = selected;
+			}
+		}
+		DrawMenuCursor(menuCursorXs[lastSelected] >> 2, menuCursorYs[menuPos]);
+		DrawStarfield();
+	}
+	if (selected) {
+		sprintf(graphicsModFilepath, "GFXMods\\%s\\", skinNames[selected - 1]);
+		graphicsModFilename = graphicsModFilepath + strlen(graphicsModFilepath);
+	} else {
+		graphicsModFilename = NULL;
+	}
+	FadeToBlack(20);
+	return selected;
 }
 
 void Show1Line(char *text)

@@ -177,6 +177,8 @@ extern Sint16 tick1;
 
 extern char homeBrewedFilepath[36];
 extern char* homeBrewedFilename;
+extern char graphicsModFilepath[36];
+extern char* graphicsModFilename;
 
 // Functions:
 

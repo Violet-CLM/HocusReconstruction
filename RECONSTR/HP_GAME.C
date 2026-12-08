@@ -284,6 +284,8 @@ Sint16 enemyshotZero[MAX_ENEMYSHOTS];
 
 char homeBrewedFilepath[36];
 char* homeBrewedFilename; //gets set to partway through homeBrewedFilepath, after the end of the folder information
+char graphicsModFilepath[36];
+char* graphicsModFilename; //same
 
 /*
 =============================================================================
@@ -1533,7 +1535,7 @@ void LoadSprites(void)
 		SetWriteMode(0);
 		spriteOffsets[i] = pixOffLineardata >> 2;
 
-		if (spritenum == SPR_PLAYER && DrawPCX_File("GFXMods\\Beta\\0S.pcx", true)) //&& todo
+		if (spritenum == SPR_PLAYER && graphicsModFilename && (sprintf(graphicsModFilename, "%uS.pcx", spritenum), DrawPCX_File(graphicsModFilepath, true)))
 		{ //load a pcx into VGA in hocus sprite format, lots of referencing https://moddingwiki.shikadi.net/wiki/Hocus_Pocus_Sprite_Format happened here
 			Uint8 oldMask = 0;
 			Uint8* layout = spriteLayouts[i];
@@ -1553,7 +1555,7 @@ void LoadSprites(void)
 			//at this point, the pcx image is in buffer_64000; layout is ready to write the layout codebytes; and DrawPixel can be used to, uh... draw pixels. Let's give this a try.
 
 			for (dir = 0; dir < 2; ++dir) {
-				for (frameID = 0; frameID < 13; ++frameID) { //todo? this is only true for the player
+				for (frameID = 0; frameID < 15; ++frameID) { //todo? this is only true for the player
 					spriteinfo[i].layoutStarts[dir][frameID] = layout - spriteLayouts[i];
 					spriteinfo[i].pixelsStarts[dir][frameID] = (off - pixOffLineardata) / 4;
 					for (mask = 15; mask != 0; --mask) {
@@ -1601,8 +1603,8 @@ void LoadSprites(void)
 					} //end loop through 15 masks
 					*layout++ = 3; //done
 					startOfFrame += frameWidth; //next column of frames
-				} //end loop through 13 frames
-				startOfFrame += (pcxWidth - frameWidth * 13); //end of row of pixels
+				} //end loop through 15 frames
+				startOfFrame += (pcxWidth - frameWidth * 15); //end of row of pixels
 				startOfFrame += pcxWidth * (spriteinfo[i].height - 1); //next row of frames
 			} //end loop through 2 directions
 			drawPtr -= pixOffSpritestart;
