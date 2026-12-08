@@ -30,6 +30,14 @@ C:\Games\HP\Brewed\foo\1.hpm
 
 A sample home-brewed castle (only one level long) is included with the mod; see the Level Editing section below for instructions if you want to make your own!
 
+### Playable Characters
+
+Three new playable characters besides Hocus himself! They all play identically but have slightly different sprites.
+
+To add your own, create new subfolders of the `GFXMods` folder and place `0S.pcx` files in them with the same dimensions (360x64 pixels, a 15x2 grid of 24x32 pixel sprites) as the existing `0S.pcx` files. The subfolder's name will be the character's name.
+
+(A future release might allow you to replace other sprites too, not just Hocus's, but it's currently unclear how you should define the details of sprite sizes and so on.)
+
 ### Level Objects
 
 Behavior 7 for enemies has been fixed. It creates an enemy that mostly sits in place, but jumps whenever you fire a shot toward it. If you assign this behavior to a sprite with a Jump and/or Fall frame assigned, it will use those; otherwise it will not change frame while jumping/falling.
@@ -45,7 +53,7 @@ Also, there are a few new/fixed item types, but they are not placeable in [Hisym
 
 - Restored the level select menu (here labeled "Warp to a level") to the main menu, which was dummied out in the original game release. (It's disabled when playing with the shareware `hocus.dat`.)
 - The "Game playing speed" options menu has been expanded to eight speed options instead of only three, so you can move Hocus much faster than before. (Running DOSBox with max cycles is also recommended.)
-- See above for the "Home-Brewed Castles" menu.
+- See above for the "Home-Brewed Castles" and "Pick a Character" menus.
 
 ### Firing
 
@@ -96,7 +104,7 @@ Hisymak's level editor is not open source and [they haven't been online at PCKF]
 
 The level editor doesn't support the item types added in this mod (invincibility, smart bomb, save point, flip gravity).
 
-Conversely, some features offered by the level editor--notably replacement sprites--are not currently supported by this mod.
+Conversely, some features offered by the level editor--notably replacement enemy sprites--are not currently supported by this mod.
 
 Hisymak, please contact me, let's make Hocus levels as easy to make and distribute as we possibly can!
 

@@ -1889,7 +1889,7 @@ Sint16 GraphicsModMenu(void)
 		i = 0;
 		do {
 			char* skinName = (i == 0) ? "Hocus" : skinNames[i - 1];
-			DrawText_G(menuCursorXs[i] = (x - TextWidth(skinName) / 2), menuCursorYs[i] = y, GRD_GREEN, skinName);
+			DrawText_G(menuCursorXs[i] = ((x - TextWidth(skinName) / 2) & ~3), menuCursorYs[i] = y, GRD_GREEN, skinName);
 			menuCursorXs[i] -= 16; //so the cursor animation doesn't overlap the start of the text
 			menuCursorYs[i] -= 4; //so it's more verticaly centered with the text
 
