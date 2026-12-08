@@ -1892,6 +1892,14 @@ Sint16 GraphicsModMenu(void)
 			DrawText_G(menuCursorXs[i] = (x - TextWidth(skinName) / 2), menuCursorYs[i] = y, GRD_GREEN, skinName);
 			menuCursorXs[i] -= 16; //so the cursor animation doesn't overlap the start of the text
 			menuCursorYs[i] -= 4; //so it's more verticaly centered with the text
+
+			if (i == 0) {
+				DrawTopLeft24x32OfPCX(x - 12, y - 36, "GFXMods\\Hocus.pcx");
+			} else {
+				sprintf(graphicsModFilepath, "GFXMods\\%s\\0S.pcx", skinNames[i - 1]);
+				DrawTopLeft24x32OfPCX(x - 12, y - 36, graphicsModFilepath);
+			}
+
 			if (i == 4) {
 				x = xStep;
 				y += 48;

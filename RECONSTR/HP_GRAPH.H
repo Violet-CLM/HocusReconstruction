@@ -57,6 +57,7 @@ void SetCurrentPalette(void);
 void DrawPCX_Chunk(Sint16 number, Sint16 applyPalette);
 void DecompressPCX(FILE*);
 Uint16 DrawPCX_File(char *filename, Uint16 drawToBufferInsteadOfVGA);
+void DrawTopLeft24x32OfPCX(Sint16 x, Sint16 y, char* filename);
 void SaveScreenshot(void);
 void DrawScreenChunk(Uint16 number);
 void DrawImageChunk(Uint16 number, Uint16 x, Uint16 y);

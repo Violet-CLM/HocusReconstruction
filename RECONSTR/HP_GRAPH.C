@@ -565,6 +565,50 @@ Uint16 DrawPCX_File(char *filename, Uint16 drawToBufferInsteadOfVGA)
 	return 1;
 }
 
+void DrawTopLeft24x32OfPCX(Sint16 x, Sint16 y, char* filename) { //used in GraphicsModMenu
+	register Uint16 xx;
+	register Uint16 yy = 0;
+	Uint8 pix;
+
+	pcx_fp = fopen(filename, "rb");
+	if (!pcx_fp)
+		return;
+
+	fread(&pcxHeader, 128, 1, pcx_fp);
+	pcxWidth = (pcxHeader.Xmax - pcxHeader.Xmin) + 1;
+	pcxHeight = (pcxHeader.Ymax - pcxHeader.Ymin) + 1;
+	pcxBytesPerLine = pcxHeader.BytesPerLine;
+	if (pcxWidth >= 24 && pcxHeight >= 32) {
+		do {
+			xx = 0;
+			do {
+				pix = fgetc(pcx_fp) & 0xFF;
+				if ((pix & 0xC0) == 0xC0)
+				{
+					Uint16 count = pix & 0x3F;
+					pix = fgetc(pcx_fp);
+					if (pix == 255)
+						xx += count;
+					else while (count--)
+					{
+						if (xx < 24)
+							DrawPixel(x + xx, y + yy, pix);
+						++xx;
+					}
+				}
+				else
+				{
+					if (xx < 24 && pix != 255)
+						DrawPixel(x + xx, y + yy, pix);
+					++xx;
+				}
+			} while (xx < pcxWidth);
+			fseek(pcx_fp, pcxBytesPerLine - pcxWidth, SEEK_CUR);
+		} while (++yy < 32);
+	}
+	fclose(pcx_fp);
+}
+
 void SaveScreenshot(void)	//never used!
 {
 	register Sint16 i;
