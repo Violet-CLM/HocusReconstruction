@@ -3901,7 +3901,6 @@ restart:
 						if (shotIndex < 10)
 						{
 							playerShotsActive++;
-							normalFireCountdown = 4; //roughly how long it takes to tap the key and then tap it again
 							if (powershotsLeft)
 							{
 								powershotsLeft--;
@@ -3911,6 +3910,7 @@ restart:
 							{
 								shotType[shotIndex] = 0;
 							}
+							normalFireCountdown = powershotsLeft ? 9999 : 4; //roughly how long it takes to tap the key and then tap it again, unless you have "power shots," in which case you don't want to hold them down by mistake
 							if (playerAimingUp)
 							{
 								shotFlyUp[shotIndex] = antiGrav ? -16 : 16; //vertical movement
