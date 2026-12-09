@@ -1519,8 +1519,13 @@ void LoadSprites(void)
 	
 	for (i=0; i<MAX_SPRITES; i++)
 	{
-		if (spriteNumbers[i] == -1)
+		if (i != 0) //spriteLayouts[0] is a farmalloc, and we can't test spriteLayouts[-1] either
+			spriteLayouts[i] = spriteLayouts[i - 1] + spriteinfo[i - 1].layoutSize; //originally each spriteLayouts pointer was a constant to its own separately allocated block of memory
+
+		if (spriteNumbers[i] == -1) { //this sprite index is not used in this level
+			spriteinfo[i].layoutSize = 0; //for use in calculating the above
 			continue;
+		}
 		
 		spritenum = spriteNumbers[i];
 		// read the sprite info data:

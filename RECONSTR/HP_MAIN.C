@@ -386,10 +386,7 @@ void Startup(Uint8 skipToMenu)
 	AllocBufferB(&buffer_64000, 64000, "1");
 	AllocBufferB(&musicBuffer, 30000, "2");
 	AllocBufferB(&fontmask, FAT[FONT_MSK].size, "4");
-	for (i=0; i<10; i++)
-	{
-		AllocBufferB(&spriteLayouts[i], 9939, "5");
-	}
+	AllocBufferB(&spriteLayouts[0], 99390, "5"); //was ten separate 9939 allocs originally, but Hocus is the only normal spritesheet that needs that many bytes, might as well reuse some of that extra space for custom pcx spritesheets
 	pcSoundNumber = -1;	//redundant!
 	pcPlaying = false;
 	for (i=0; i<16; i++)

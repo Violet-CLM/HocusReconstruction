@@ -1967,7 +1967,7 @@ Sint16 GraphicsModMenu(void)
 				} else if (c == KEY_DOWN) {
 				check_down:
 					if (numberOfSkins > 5 && selected < 5)
-						selected = max(selected + 5, numberOfSkins - 1);
+						selected = min(selected + 5, numberOfSkins - 1);
 				}
 			}
 			else
@@ -1985,7 +1985,7 @@ Sint16 GraphicsModMenu(void)
 				lastSelected = selected;
 			}
 		}
-		DrawMenuCursor(menuCursorXs[lastSelected] >> 2, menuCursorYs[menuPos]);
+		DrawMenuCursor(menuCursorXs[selected] >> 2, menuCursorYs[selected]);
 		DrawStarfield();
 	}
 	if (selected) {
