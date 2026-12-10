@@ -66,6 +66,7 @@ Also, originally two of the existing cheat codes (BANANA and QUARK) only worked 
 
 ### Bug Fixes
 
+- Solid tiles can animate too, not just background tiles
 - Cheat codes must be entered in the correct order, and don't sometimes trigger at random
 - You can't [get hurt by enemies while using a blue warp potion](https://pckf.com/viewtopic.php?t=18165)
 - If you are hurt (flashing red) and drank a white potion (flashing white), the two colors reliably flash on opposite frames

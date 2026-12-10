@@ -222,7 +222,6 @@ FILE *dat_fp;
 
 Uint8 currPalette[0x300];
 Uint8 workPalette[0x300];
-Uint8 unknPalette[0x300];	//never used! 768 bytes wasted
 
 Uint8 *drawPtr;
 Uint8 *screenpagePtr[4];

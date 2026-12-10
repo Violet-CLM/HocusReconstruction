@@ -2021,6 +2021,31 @@ void UpdateCam(void)
 	playerScreenY = playerY - (camY << 4);
 }
 
+void UpdateTile(Uint8* tile)
+{
+	register Uint8 tileID = *tile;
+	TTileAnimation* anim = &tileinfo.anim[tileID];
+
+	if (anim->type && tileID < 240)
+	{
+		if (anim->type == 1 || tileID != anim->first) //1 = permanent, we're going through the animation once it's started
+		{
+			if (++tileID >= anim->last)
+				*tile = anim->first;
+			else
+				*tile = tileID;
+		}
+		else if (anim->type == 2) //random
+		{
+			// inline version of 'if (!Random(20)) randnum++;':
+			if (++rand_index > 999)
+				rand_index = 0;
+			if (!(rand_table[rand_index] % 20))
+				*tile += 1;
+		}
+	}
+}
+
 void UpdateTiles(void)
 {
 	register Sint16 trigger, ti;
@@ -2080,40 +2105,8 @@ void UpdateTiles(void)
 				}
 			}
 			//animate:
-			trigger = mapBackLayer[ti];
-			randnum = trigger;
-			if (trigger < 240 && tileinfo.anim[trigger].type)
-			{
-				if (tileinfo.anim[trigger].type == 1)
-				{
-					randnum++;
-					if (tileinfo.anim[trigger].last < randnum)
-					{
-						randnum = tileinfo.anim[trigger].first;
-					}
-				}
-				else if (tileinfo.anim[trigger].type == 2)
-				{
-					if (tileinfo.anim[trigger].first != trigger)
-					{
-						randnum++;
-						if (tileinfo.anim[trigger].last < randnum)
-						{
-							randnum = tileinfo.anim[trigger].first;
-						}
-					}
-					else
-					{
-						// inline version of 'if (!Random(20)) randnum++;':
-						rand_index++;
-						if (rand_index > 999)
-							rand_index = 0;
-						if (!(rand_table[rand_index] % 20))
-							randnum++;
-					}
-				}
-				mapBackLayer[ti] = randnum;
-			}
+			UpdateTile(mapBackLayer + ti);
+			UpdateTile(mapMainLayer + ti);
 		}
 	}
 }
@@ -3367,7 +3360,7 @@ restart:
 	screenpagePtr[2][pixOffRed = pixindex++] = 0x70;	//red
 	pixOffSpritestart = pixindex;
 	pixOffLineardata = 0;
-	for (i=0; i<MAX_SPRITES; i++)
+	for (i=4; i<MAX_SPRITES; i++)
 	{
 		spriteNumbers[i] = -1;
 	}
