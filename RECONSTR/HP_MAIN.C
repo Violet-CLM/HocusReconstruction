@@ -355,7 +355,7 @@ void Startup(Uint8 skipToMenu)
 		InitGraphics();
 	
 		FadeToBlack(1);
-		if (DrawPCX_File("tables.dat", false))
+		if (DrawPCX_File("tables.dat", false, true))
 		{
 			FadeFromBlack(20);
 			WaitMilliSecs(5000);

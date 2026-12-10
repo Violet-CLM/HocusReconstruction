@@ -504,7 +504,7 @@ void DecompressPCX(FILE* fp)
 	}
 }
 
-Uint16 DrawPCX_File(char *filename, Uint16 drawToBufferInsteadOfVGA)
+Uint16 DrawPCX_File(char *filename, Uint16 drawToBufferInsteadOfVGA, Uint16 usePalette)
 {
 	register Sint16 i, pix;
 	
@@ -515,13 +515,15 @@ Uint16 DrawPCX_File(char *filename, Uint16 drawToBufferInsteadOfVGA)
 	}
 	
 	fread(&pcxHeader, 128, 1, pcx_fp);
-	fseek(pcx_fp, -0x300, SEEK_END);
-	fread(currPalette, 0x300, 1, pcx_fp);
-	for (i=0; i<0x300; i++)
-	{
-		currPalette[i] >>= 2;
+	if (usePalette) {
+		fseek(pcx_fp, -0x300, SEEK_END);
+		fread(currPalette, 0x300, 1, pcx_fp);
+		for (i=0; i<0x300; i++)
+		{
+			currPalette[i] >>= 2;
+		}
+		fseek(pcx_fp, 128, SEEK_SET);
 	}
-	fseek(pcx_fp, 128, SEEK_SET);
 	pcxWidth = (pcxHeader.Xmax-pcxHeader.Xmin)+1;
 	pcxHeight = (pcxHeader.Ymax-pcxHeader.Ymin)+1;
 	pcxBytesPerLine = pcxHeader.BytesPerLine;
@@ -563,6 +565,43 @@ Uint16 DrawPCX_File(char *filename, Uint16 drawToBufferInsteadOfVGA)
 	//fwrite(buffer_64000, 64000, 1, pcx_fp);
 	//fclose(pcx_fp);
 	return 1;
+}
+
+Uint16 DrawPCX_File_ToDrawPtr(char* filename, Uint16 width, Uint16 height, Uint16 x, Uint16 y) //used for drawing a custom HUD PCX
+{
+	register Uint16 ix, iy;
+	Uint16 plane, page;
+
+	if (!DrawPCX_File(filename, true, false))
+		return false;
+
+	if (pcxWidth != width || pcxHeight != height)
+		return false;
+	width >>= 2; //for VGA reasons
+
+	SetWriteMode(0);
+	page = 0; //draw the same image to both planes
+	do {
+		Uint8* src = buffer_64000;
+		SetDrawPage(page);
+		plane = 0;
+		do
+		{
+			SetPlaneMask(1 << plane);
+			iy = 0;
+			do
+			{
+				ix = 0;
+				do
+				{
+					drawPtr[(y + iy) * 80 + x + ix] = *src;
+					src += 4;
+				} while (++ix != width);
+			} while (++iy != height);
+			src -= width * height * 4 - 1;
+		} while (++plane < 4);
+	} while (++page != 2);
+	return true;
 }
 
 void DrawTopLeft24x32OfPCX(Sint16 x, Sint16 y, char* filename) { //used in GraphicsModMenu

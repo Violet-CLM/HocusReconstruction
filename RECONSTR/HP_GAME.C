@@ -1540,7 +1540,7 @@ void LoadSprites(void)
 		SetWriteMode(0);
 		spriteOffsets[i] = pixOffLineardata >> 2;
 
-		if (spritenum == SPR_PLAYER && graphicsModFilename && (sprintf(graphicsModFilename, "%uS.pcx", spritenum), DrawPCX_File(graphicsModFilepath, true)))
+		if (spritenum == SPR_PLAYER && graphicsModFilename && (sprintf(graphicsModFilename, "%uS.pcx", spritenum), DrawPCX_File(graphicsModFilepath, true, false)))
 		{ //load a pcx into VGA in hocus sprite format, lots of referencing https://moddingwiki.shikadi.net/wiki/Hocus_Pocus_Sprite_Format happened here
 			Uint8 oldMask = 0;
 			Uint8* layout = spriteLayouts[i];
@@ -2263,8 +2263,6 @@ void DrawNumberTile(Sint16 drawOff, Sint16 tilenum)
 	dstoff++;
 	srcoff++;
 	drawPtr[dstoff] = screenpagePtr[3][srcoff];
-	dstoff += 79;	//useless!
-	srcoff += 79;	//useless!
 }
 
 void DrawKeyTile(Sint16 drawOff, Sint16 tilenum)
@@ -3334,7 +3332,7 @@ restart:
 	if (homeBrewedFilename)
 	{
 		sprintf(homeBrewedFilename, "%uT.PCX", pixindex + 1);
-		if (!DrawPCX_File(homeBrewedFilepath, false)) { //file not found
+		if (!DrawPCX_File(homeBrewedFilepath, false, false)) { //file not found
 			DrawPCX_Chunk(TILES01_PCX + min(isRegisteredVersion ? 15u : 3u, (Uint16)pixindex), 1); //only sixteen different tilesets in hocus.dat
 		}
 	}
@@ -3393,7 +3391,7 @@ restart:
 	if (homeBrewedFilename)
 	{
 		sprintf(homeBrewedFilename, "%uB.PCX", helpindex + 1);
-		if (!DrawPCX_File(homeBrewedFilepath, false)) { //file not found
+		if (!DrawPCX_File(homeBrewedFilepath, false, true)) { //file not found
 			x = min(isRegisteredVersion ? 15u : 3u, (Uint16)helpindex); //only sixteen different backdrops in hocus.dat
 			DrawPCX_Chunk(BACK01_PCX + x, false);
 			LoadPaletteChunk(BACK01_PAL + x, 128, false);
@@ -3411,17 +3409,13 @@ restart:
 	DrawImageChunk(BULLIT_IMG, 28, 185);
 	DrawImageChunk(VOL_BAR_IMG, 60, 185);
 	FadeToBlack(1);
-	SetDrawPage(0);
-	DrawImageChunk(NEW_HUD_IMG, 0, 160);
-	SetDrawPage(1);
-	DrawImageChunk(NEW_HUD_IMG, 0, 160);
-	//////////////////////////////
-	//same as above (redundant)
-	SetDrawPage(0);
-	DrawImageChunk(NEW_HUD_IMG, 0, 160);
-	SetDrawPage(1);
-	DrawImageChunk(NEW_HUD_IMG, 0, 160);
-	//////////////////////////////
+	if (!(graphicsModFilename && (memcpy(graphicsModFilename, "HUD.PCX", 8), DrawPCX_File_ToDrawPtr(graphicsModFilepath, 320, 40, 0, 160)))) //check if the current character has their own custom HUD!
+	{
+		SetDrawPage(0);
+		DrawImageChunk(NEW_HUD_IMG, 0, 160);
+		SetDrawPage(1);
+		DrawImageChunk(NEW_HUD_IMG, 0, 160);
+	}
 	CountCrystals();
 	crystalsCollected = 0;
 	playerHealth = 100;

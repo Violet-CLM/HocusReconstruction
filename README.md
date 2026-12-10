@@ -14,6 +14,18 @@ You'll also need some way to run MSDOS executables, of course. If you [get Hocus
 
 ## Features
 
+### Playable Characters
+
+Four new playable characters besides Hocus himself! They all play identically but have (slightly) different sprites.
+
+(Sometimes this doesn't work, but not in a predictable way. There must be a bug in my PCX-to-VGA code somewhere that I haven't tracked down.)
+
+To add your own, create new subfolders of the `GFXMods` folder and place `0S.pcx` files in them with the same dimensions (360x64 pixels, a 15x2 grid of 24x32 pixel sprites) as the existing `0S.pcx` files. The subfolder's name will be the character's name.
+
+Optionally, include a 320x40 `HUD.pcx` in your folder to replace the panel at the bottom of the screen. Use the other HUD examples to see how you should lay out the image so that the numbers and keys will be drawn to visually appropriate locations.
+
+(A future release might allow you to replace other sprites too, not just Hocus's, but it's currently unclear how you should define the details of sprite sizes and so on.)
+
 ### Home-Brewed Castles
 
 There's a new, fifth episode, "Home-Brewed Castles," which lets you play fanmade episodes, which may be any number of levels long and may use custom graphics and/or music.
@@ -29,25 +41,6 @@ C:\Games\HP\Brewed\foo\1.hpm
 ```
 
 A sample home-brewed castle (only one level long) is included with the mod; see the Level Editing section below for instructions if you want to make your own!
-
-### Playable Characters
-
-Three new playable characters besides Hocus himself! They all play identically but have slightly different sprites.
-
-To add your own, create new subfolders of the `GFXMods` folder and place `0S.pcx` files in them with the same dimensions (360x64 pixels, a 15x2 grid of 24x32 pixel sprites) as the existing `0S.pcx` files. The subfolder's name will be the character's name.
-
-(A future release might allow you to replace other sprites too, not just Hocus's, but it's currently unclear how you should define the details of sprite sizes and so on.)
-
-### Level Objects
-
-Behavior 7 for enemies has been fixed. It creates an enemy that mostly sits in place, but jumps whenever you fire a shot toward it. If you assign this behavior to a sprite with a Jump and/or Fall frame assigned, it will use those; otherwise it will not change frame while jumping/falling.
-
-Also, there are a few new/fixed item types, but they are not placeable in [Hisymak's Hocus Pocus Level Editor](https://pckf.com/viewtopic.php?t=3610), which only supports the items from the original game:
-
-- 8: Makes Hocus temporarily invincible. This was already in the original game (intended to be a "black potion"), but originally this also made you _invisible_, which made platforming difficult. I've changed it to make you flash instead.
-- 11: Destroys all enemies onscreen, same as shooting a smart bomb object. Unfinished in the original game.
-- 17: Save point. Unfinished in the original game. Next time you die, you will be restored to this place, and the game will remember any crystals and treasures you collected. Levels are even allowed to include multiple save points. This is intended for use with the "SAVE" graphics present in some tilesets, which are two tiles wide.
-- 18: Flips the player's gravity. This is an all-new mechanic based on [Clyde's Revenge](https://www.mobygames.com/game/1160/clydes-revenge/).
 
 ### Menu Changes
 
@@ -98,11 +91,22 @@ Tilesets, backdrops, and music should be named as `#T.pcx`, `#B.pcx`, and `#.mid
 
 This mod supports tileset/backdrop/music numbers higher than 16/11, but the level editor does not. Fortunately, you're unlikely to need more than sixteen different tilesets in a single episode.
 
+### Level Objects
+
+Behavior 7 for enemies has been fixed. It creates an enemy that mostly sits in place, but jumps whenever you fire a shot toward it. If you assign this behavior to a sprite with a Jump and/or Fall frame assigned, it will use those; otherwise it will not change frame while jumping/falling.
+
+Also, there are a few new/fixed item types, but they are not placeable in [Hisymak's Hocus Pocus Level Editor](https://pckf.com/viewtopic.php?t=3610), which only supports the items from the original game:
+
+- 8: Makes Hocus temporarily invincible. This was already in the original game (intended to be a "black potion"), but originally this also made you _invisible_, which made platforming difficult. I've changed it to make you flash instead.
+- 11: Destroys all enemies onscreen, same as shooting a smart bomb object. Unfinished in the original game.
+- 17: Save point. Unfinished in the original game. Next time you die, you will be restored to this place, and the game will remember any crystals and treasures you collected. Levels are even allowed to include multiple save points. This is intended for use with the "SAVE" graphics present in some tilesets, which are two tiles wide.
+- 18: Flips the player's gravity. This is an all-new mechanic based on [Clyde's Revenge](https://www.mobygames.com/game/1160/clydes-revenge/).
+
 ### Level Editing Limitations
 
 Hisymak's level editor is not open source and [they haven't been online at PCKF](https://pckf.com/memberlist.php?mode=viewprofile&u=1117) since K1n9_Duk3 [first released this codebase](https://pckf.com/viewtopic.php?t=18675). So unfortunately, there's currently some missing overlap between what the editor can do and what this mod wants.
 
-The level editor doesn't support the item types added in this mod (invincibility, smart bomb, save point, flip gravity).
+Again, the level editor doesn't support the item types added in this mod (invincibility, smart bomb, save point, flip gravity).
 
 Conversely, some features offered by the level editor--notably replacement enemy sprites--are not currently supported by this mod.
 
