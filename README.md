@@ -6,9 +6,9 @@ A mod by Violet CLM, currently in search of a catchier name. Does a little bit o
 
 You'll need _either_ a REGISTERED copy or a SHAREWARE copy of Hocus Pocus already, version 1.1. The`Hocus.exe` from this repository will automatically detect whether it should behave as the registered or shareware version, based on the size of your `Hocus.dat` file.
 
-Once this gets sufficiently feature-complete, you'll be able to download HOCUS.EXE from the [Releases page](https://github.com/Violet-CLM/HocusReconstruction/releases) In the meantime, you'll have to compile it yourself if you want to play.
+Download HocusRec.zip from [the most recent release.](https://github.com/Violet-CLM/HocusReconstruction/releases) Extract the contents of HocusRec.zip into your Hocus Pocus 1.1 folder, overwriting Hocus.exe and creating the two new subfolders, Brewed and GFXMods.
 
-You'll also need some way to run MSDOS executables, of course. If you [get Hocus Pocus from GOG](https://www.gog.com/en/game/hocus_pocus), for example, that will create a shortcut for you to play Hocus Pocus in DOSBox automatically. At that point, all you need to do is extract this mod into your game folder, replacing Hocus.exe.
+You'll also need some way to run MSDOS executables, of course. If you [get Hocus Pocus from GOG](https://www.gog.com/en/game/hocus_pocus), for example, that will create a shortcut for you to play Hocus Pocus in DOSBox automatically. At that point, all you need to do is extract this mod into your GOG game's install folder.
 
 **Caution**: If you've _edited_ your `Hocus.dat`, this game may not run! Play only with the original `Hocus.dat` from either 1.1 release of the game, and if you want to try fanmade mods, use features like "Home-Brewed Castles" instead.
 
