@@ -62,8 +62,6 @@ New cheat codes:
 - BOUF: Invincibility
 - ETHER: Skip to the next level
 
-Also, originally two of the existing cheat codes (BANANA and QUARK) only worked in the registered version and not the shareware version, but I've removed that restriction.
-
 ### Bug Fixes
 
 - Solid tiles can animate too, not just background tiles

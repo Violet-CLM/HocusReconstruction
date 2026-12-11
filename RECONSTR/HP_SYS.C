@@ -317,26 +317,34 @@ void interrupt KB_Service(void)
 			ClearCheatCode();
 			playerHealth = 100;
 		} else if (COMPARE_CHEAT(CHEAT_BLAKE)) { //compares the rightmost (most recently typed) five bytes of the cheatcode array
+			ClearCheatCode();
 			gotKey1 = true;
 			gotKey2 = true;
-		} else if (COMPARE_CHEAT(CHEAT_QUARK)) {
-			if (!rapidFireCountdown)
-			{
-				oldFirepower = playerFirepower;
-				playerFirepower = 5;
-			}
-			rapidFireCountdown = 600;
-		} else if (COMPARE_CHEAT(CHEAT_BANANA)) { //originally this and QUARK were excluded from working in the shareware demo, but, meh
-			if (!powershotsLeft)
-				powershotsLeft = 3;
-			tick1 = 1;
-			tick5 = 5;
 		} else if (COMPARE_CHEAT(CHEAT_ETHER)) {
+			ClearCheatCode();
 			levelDoneCountdown = -1; //special value to skip the summing up screen
 		} else if (COMPARE_CHEAT(CHEAT_BOUF)) {
+			ClearCheatCode();
 			hideCountdown = hideCountdown ? 0 : 0xFFFFu;
 		} else if (COMPARE_CHEAT(CHEAT_AGY)) {
+			ClearCheatCode();
 			FlipGravity();
+		} else if (!isRegisteredVersion) { //maintaining this distinction from the original game... it's fair enough that BANANA shouldn't be allowed, because the first episode doesn't include gray potions, but it's less clear why BANANA isn't.
+			if (COMPARE_CHEAT(CHEAT_QUARK)) {
+				ClearCheatCode();
+				if (!rapidFireCountdown)
+				{
+					oldFirepower = playerFirepower;
+					playerFirepower = 5;
+				}
+				rapidFireCountdown = 600;
+			} else if (COMPARE_CHEAT(CHEAT_BANANA)) { //originally this and QUARK were excluded from working in the shareware demo, but, meh
+				ClearCheatCode();
+				if (!powershotsLeft)
+					powershotsLeft = 3;
+				tick1 = 1;
+				tick5 = 5;
+			}
 		}
 #undef COMPARE_CHEAT
 	}
