@@ -644,8 +644,21 @@ play_loop_check:
 			if (RestoreMenu())
 				goto play_loop;
 			break;
+
+		case 2:  // Warp to a level (new)
+			if ((episode = (isRegisteredVersion ? EpisodeMenu(false) : 0)) != -1 && (level = LevelMenu()) != -1 && (skill = SkillMenu()) != -1)
+			{
+				score = 0;
+				goto play_loop;
+			}
+			else //changed your mind
+			{
+				extern Sint16 levelMenuPos;
+				levelMenuPos = 0;
+			}
+			break;
 			
-		case 5:	// Change game options
+		case 3:	// Change game options
 options_menu:
 			if (!useMusic && !useDigitized)
 				config.musicOn = 0;
@@ -711,48 +724,35 @@ options_menu:
 			if (!WriteToFile(configPath, &config, sizeof(config)))
 				Show1Line("I/O Error - HOCUS.SAV");
 			break;
-			
-		case 6:	// High scores
-			HighscoreMenu(0);
-			break;
-			
-		case 3:	// Instructions
-			ShowHelp(0);
-			break;
-			
-		case 4:	// Legends and hints
-			Story();
-			break;
-			
-		case 2:	// Ordering Information
-			Ordering();
-			break;
-			
-		case 7:
-			if (!isRegisteredVersion)
+
+		case 4:	// Extras
+		extras_menu:
+			menuResult = ExtrasMenu();
+			switch (menuResult)
 			{
-				ShowPreviews();	// Preview future levels
-			}
-			else
-			{ // Warp to a level (new)
-				if ((episode = EpisodeMenu(false)) != -1 && (level = LevelMenu()) != -1 && (skill = SkillMenu()) != -1)
-				{
-					score = 0;
-					goto play_loop;
-				}
-				else //changed your mind
-				{
-					extern Sint16 levelMenuPos;
-					levelMenuPos = 0;
-				}
+				case 0:	// Legends and hints
+					Story();
+					goto extras_menu;
+				case 1:	// Instructions
+					ShowHelp(0);
+					goto extras_menu;
+				case 2:	// High scores
+					HighscoreMenu(0);
+					goto extras_menu;
+				case 3:	// Ordering Information
+					Ordering();
+					goto extras_menu;
+				case 4:	// Preview future levels
+					ShowPreviews();
+					goto extras_menu;
 			}
 			break;
-		
-		case 8:	// Quit - return to DOS
+			
+		case 5:	// Quit - return to DOS
 			quit = true;
 			break;
 
-		case 9:	// Demo Recorder (new) (only if the -RECORD command line option is used)
+		case 6:	// Demo Recorder (new) (only if the -RECORD command line option is used)
 			if ((level = LevelMenu()) != -1)
 			{
 				episode = 0;

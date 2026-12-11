@@ -114,16 +114,22 @@ char *menuBottomLines[10] =
 Sint16 mainMenuPos = 0;
 char *mainMenuLines[] =
 {
-	"Begin a new game",
-	"Restore an old game",
+	"New Game",
+	"Load Game",
+	"Select Level~", //new
+	"Options~",
+	"Extras~", //new
+	"Quit~",
+	"Demo Recorder" //new
+};
+
+char* extrasMenuLines[] =
+{
+	"Story",
+	"Instructions~",
+	"High scores~",
 	"Ordering Information~",
-	"Instructions",
-	"Legends and hints~",
-	"Change game options",
-	"High scores",
-	"Preview future levels~",
-	"Quit - return to DOS~",
-	"Demo Recorder"//new
+	"Preview future levels"
 };
 
 Sint16 episodeMenuPos = 0;
@@ -797,9 +803,6 @@ void InitMenu(Uint16 menuNum)
 		if (!showRecordDemoOption) //didn't use the -RECORD command line option
 			menuNumLines -= 1; //skip the final menu option
 
-		if (isRegisteredVersion)
-			mainMenuLines[7] = "Warp to a level~";
-
 		for (i=0; i < menuNumLines; i++)
 		{
 			menuLines[i] = mainMenuLines[i];
@@ -808,7 +811,7 @@ void InitMenu(Uint16 menuNum)
 		menuHasHeadline = 0;
 		newMenuPos = mainMenuPos;
 	}
-	if (menuNum == 2)
+	else if (menuNum == 2)
 	{
 		for (i=0; i<ARRAY_LENGTH(configMenuLines); i++)
 		{
@@ -839,7 +842,7 @@ void InitMenu(Uint16 menuNum)
 		
 		newMenuPos = configMenuPos;
 	}
-	if (menuNum == 1)
+	else if (menuNum == 1)
 	{
 		for (i=0; i<ARRAY_LENGTH(episodeMenuLines); i++)
 		{
@@ -850,7 +853,7 @@ void InitMenu(Uint16 menuNum)
 		menuHasHeadline = 1;
 		newMenuPos = episodeMenuPos;
 	}
-	if (menuNum == 3)
+	else if (menuNum == 3)
 	{
 		for (i=0; i<ARRAY_LENGTH(levelMenuLines); i++)
 		{
@@ -861,7 +864,7 @@ void InitMenu(Uint16 menuNum)
 		menuHasHeadline = 1;
 		newMenuPos = levelMenuPos;
 	}
-	if (menuNum == 4)
+	else if (menuNum == 4)
 	{
 		for (i=0; i<ARRAY_LENGTH(skillMenuLines); i++)
 		{
@@ -872,7 +875,7 @@ void InitMenu(Uint16 menuNum)
 		menuHasHeadline = 1;
 		newMenuPos = skillMenuPos;
 	}
-	if (menuNum == 5)
+	else if (menuNum == 5)
 	{
 		for (i=0; i<ARRAY_LENGTH(helpMenuLines); i++)
 		{
@@ -882,6 +885,19 @@ void InitMenu(Uint16 menuNum)
 		menuBottomIndex = 1;
 		menuHasHeadline = 0;
 		newMenuPos = helpMenuPos;
+	}
+	else if (menuNum == 6)
+	{
+		for (i = 0; i < ARRAY_LENGTH(extrasMenuLines); i++)
+		{
+			menuLines[i] = extrasMenuLines[i];
+		}
+		menuNumLines = ARRAY_LENGTH(extrasMenuLines);
+		if (isRegisteredVersion)
+			menuNumLines -= 1; //don't need "Preview future levels"
+		menuBottomIndex = 1;
+		menuHasHeadline = 0;
+		newMenuPos = 0; //eh don't want to bother with a specialized extrasMenuPos
 	}
 }
 
@@ -1667,7 +1683,6 @@ check_move:
 					}
 					StoreMenuPos();
 				}
-				c = 0;	//useless assignment
 			}
 			else
 			{
@@ -1764,6 +1779,13 @@ Sint8 GameMenu(void)
 	InitMenu(5);
 	DrawMenu();
 	return HandleMenu(0);
+}
+
+Sint8 ExtrasMenu(void)
+{
+	InitMenu(6);
+	DrawMenu();
+	return HandleMenu(false);
 }
 
 void GameSpeedMenu(void)
@@ -3056,24 +3078,21 @@ check_exit:
 
 void Ordering(void)
 {
-	register Sint16 page = 0;
-	
-	do {
-		OpenDatFile();
-		if (!isRegisteredVersion) {
-			ReadDatChunk(ORDER1_PAG + page, &textpage);
-			CloseDatFile();
-			DrawOrderPage(page, 7);
-			page = HandleText(page, 7);
-		}
-		else
-		{
-			ReadDatChunk(ORDER_R1_PAG + page, &textpage);
-			CloseDatFile();
-			DrawOrderPage(page, 9);
-			page = HandleText(page, 9);
-		}
-	} while (page != -1);
+	textpage.lineCount = 5;
+	textpage.lineHeight = 20;
+	textpage.nullHeight = 5;
+	textpage.lineInfo[0] = textpage.lineInfo[4] = textpage.lineInfo[6] = textpage.lineInfo[8] = 0; //center
+	textpage.lineInfo[1] = textpage.lineInfo[7] = GRD_GREEN;
+	textpage.lineInfo[5] = GRD_PINK;
+	textpage.lineInfo[9] = GRD_WHITE;
+	strcpy(textpage.lines[0], "You can buy Hocus Pocus online at:");
+	strcpy(textpage.lines[1], "");
+	strcpy(textpage.lines[2], "gog.com/en/game/hocus_pocus");
+	strcpy(textpage.lines[3], "or");
+	strcpy(textpage.lines[4], "store.steampowered.com/app/358290");
+
+	DrawOrderPage(0, 1);
+	MenuWait();
 }
 
 void Story(void)

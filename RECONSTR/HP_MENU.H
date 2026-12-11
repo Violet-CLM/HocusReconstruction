@@ -131,6 +131,7 @@ Sint8 OptionsMenu(void);
 Sint8 LevelMenu(void);
 Sint8 SkillMenu(void);
 Sint8 GameMenu(void);
+Sint8 ExtrasMenu(void);
 void GameSpeedMenu(void);
 Sint16 GraphicsModMenu(void);
 void Show1Line(char *text);
