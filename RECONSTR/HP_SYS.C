@@ -329,7 +329,7 @@ void interrupt KB_Service(void)
 		} else if (COMPARE_CHEAT(CHEAT_AGY)) {
 			ClearCheatCode();
 			FlipGravity();
-		} else if (!isRegisteredVersion) { //maintaining this distinction from the original game... it's fair enough that BANANA shouldn't be allowed, because the first episode doesn't include gray potions, but it's less clear why BANANA isn't.
+		} else if (isRegisteredVersion) { //maintaining this distinction from the original game... it's fair enough that BANANA shouldn't be allowed, because the first episode doesn't include gray potions, but it's less clear why BANANA isn't.
 			if (COMPARE_CHEAT(CHEAT_QUARK)) {
 				ClearCheatCode();
 				if (!rapidFireCountdown)
@@ -338,7 +338,7 @@ void interrupt KB_Service(void)
 					playerFirepower = 5;
 				}
 				rapidFireCountdown = 600;
-			} else if (COMPARE_CHEAT(CHEAT_BANANA)) { //originally this and QUARK were excluded from working in the shareware demo, but, meh
+			} else if (COMPARE_CHEAT(CHEAT_BANANA)) {
 				ClearCheatCode();
 				if (!powershotsLeft)
 					powershotsLeft = 3;
