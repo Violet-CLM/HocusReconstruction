@@ -16,6 +16,8 @@ You'll also need some way to run MSDOS executables, of course. If you [get Hocus
 
 ### Playable Characters
 
+<img width="320" height="200" alt="hocus_002" src="https://github.com/user-attachments/assets/69eb2345-c3c6-47bd-b923-4eeae43aa359" />
+
 Four new playable characters besides Hocus himself! They all play identically but have (slightly) different sprites.
 
 (Sometimes this doesn't work, but not in a predictable way. There must be a bug in my PCX-to-VGA code somewhere that I haven't tracked down.)
@@ -27,6 +29,8 @@ Optionally, include a 320x40 `HUD.pcx` in your folder to replace the panel at th
 (A future release might allow you to replace other sprites too, not just Hocus's, but it's currently unclear how you should define the details of sprite sizes and so on.)
 
 ### Home-Brewed Castles
+
+<img width="320" height="200" alt="hocus_000" src="https://github.com/user-attachments/assets/00b32059-1429-4db6-879f-e34805a3102e" />
 
 There's a new, fifth episode, "Home-Brewed Castles," which lets you play fanmade episodes, which may be any number of levels long and may use custom graphics and/or music.
 
@@ -43,6 +47,8 @@ C:\Games\HP\Brewed\foo\1.hpm
 A sample home-brewed castle (only one level long) is included with the mod; see the Level Editing section below for instructions if you want to make your own!
 
 ### Menu Changes
+
+<img width="320" height="200" alt="hocus_004" src="https://github.com/user-attachments/assets/ae575666-d648-4073-b8f4-b89f39a905f2" /> <img width="320" height="200" alt="hocus_006" src="https://github.com/user-attachments/assets/35a4b614-6812-4a3b-8321-bdde6e723750" />
 
 - Restored the Level Select menu, which was dummied out in the original game release.
 - Expanded the "Game playing speed" options menu to eight speed options instead of only three, so you can move Hocus much faster than before. (Running DOSBox with max cycles is also recommended.)
@@ -93,6 +99,8 @@ Tilesets, backdrops, and music should be named as `#T.pcx`, `#B.pcx`, and `#.mid
 This mod supports tileset/backdrop/music numbers higher than 16/11, but the level editor does not. Fortunately, you're unlikely to need more than sixteen different tilesets in a single episode.
 
 ### Level Objects
+
+<img width="320" height="200" alt="hocus_001" src="https://github.com/user-attachments/assets/6aa5c8f4-6368-4fde-83d0-97b3ccc8f57f" /> <img width="320" height="200" alt="hocus_005" src="https://github.com/user-attachments/assets/69a03338-83fd-4eaa-8c25-ca75940e3acd" />
 
 Behavior 7 for enemies has been fixed. It creates an enemy that mostly sits in place, but jumps whenever you fire a shot toward it. If you assign this behavior to a sprite with a Jump and/or Fall frame assigned, it will use those; otherwise it will not change frame while jumping/falling.
 
