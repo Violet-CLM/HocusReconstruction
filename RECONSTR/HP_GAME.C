@@ -2024,24 +2024,25 @@ void UpdateCam(void)
 void UpdateTile(Uint8* tile)
 {
 	register Uint8 tileID = *tile;
-	TTileAnimation* anim = &tileinfo.anim[tileID];
-
-	if (anim->type && tileID < 240)
-	{
-		if (anim->type == 1 || tileID != anim->first) //1 = permanent, we're going through the animation once it's started
+	if (tileID < 240) {
+		TTileAnimation* anim = &tileinfo.anim[tileID];
+		if (anim->type)
 		{
-			if (++tileID >= anim->last)
-				*tile = anim->first;
-			else
-				*tile = tileID;
-		}
-		else if (anim->type == 2) //random
-		{
-			// inline version of 'if (!Random(20)) randnum++;':
-			if (++rand_index > 999)
-				rand_index = 0;
-			if (!(rand_table[rand_index] % 20))
-				*tile += 1;
+			if (anim->type == 1 || tileID != anim->first) //1 = permanent, we're going through the animation once it's started
+			{
+				if (++tileID >= anim->last)
+					*tile = anim->first;
+				else
+					*tile = tileID;
+			}
+			else if (anim->type == 2) //random
+			{
+				// inline version of 'if (!Random(20)) randnum++;':
+				if (++rand_index > 999)
+					rand_index = 0;
+				if (!(rand_table[rand_index] % 20))
+					*tile += 1;
+			}
 		}
 	}
 }
