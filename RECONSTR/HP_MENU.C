@@ -1880,7 +1880,7 @@ Sint16 GraphicsModMenu(void)
 {
 	register Sint16 i;
 
-	Uint16 xStep, selected;
+	Sint16 xStep, selected;
 
 	subfolder* skinNames;
 	Uint16 menuCursorXs[10];
@@ -1998,7 +1998,7 @@ Sint16 GraphicsModMenu(void)
 				if (c == CHAR_ESCAPE || c == CHAR_ENTER)
 				{
 					if (c == CHAR_ESCAPE)
-						selected = 0; //default back to Hocus
+						selected = -1;
 					break;
 				}
 			}
@@ -2010,7 +2010,7 @@ Sint16 GraphicsModMenu(void)
 		DrawMenuCursor(menuCursorXs[selected] >> 2, menuCursorYs[selected]);
 		DrawStarfield();
 	}
-	if (selected) {
+	if (selected > 0) {
 		sprintf(graphicsModFilepath, "GFXMods\\%s\\", skinNames[selected - 1]);
 		graphicsModFilename = graphicsModFilepath + strlen(graphicsModFilepath);
 	} else {

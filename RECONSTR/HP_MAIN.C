@@ -571,7 +571,8 @@ Check for command line options! The original game did not use them.
 						episode = menuResult;
 					}
 					level = 0;
-					GraphicsModMenu(); //return vaue doesn't really matter, either it sets graphicsModFilename or it doesn't
+					if (GraphicsModMenu() < 0) //pressed Esc = -1
+						break;
 					menuResult = SkillMenu();
 					if (menuResult != -1)
 					{
@@ -646,7 +647,11 @@ play_loop_check:
 			break;
 
 		case 2:  // Warp to a level (new)
-			if ((episode = (isRegisteredVersion ? EpisodeMenu(false) : 0)) != -1 && (level = LevelMenu()) != -1 && (skill = SkillMenu()) != -1)
+			if (
+				(episode = (isRegisteredVersion ? EpisodeMenu(false) : 0)) != -1 &&
+				(level = LevelMenu()) != -1 &&
+				GraphicsModMenu() != -1 &&
+				(skill = SkillMenu()) != -1)
 			{
 				score = 0;
 				goto play_loop;
