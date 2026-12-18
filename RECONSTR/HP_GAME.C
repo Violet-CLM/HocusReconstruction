@@ -4148,7 +4148,10 @@ restart:
 				}
 			}
 		}	// end of "for (i=0; i<MAX_SHOTS; i++)
-		
+
+#define GetTile(yOffset) (mapMainLayer[tileindex + yOffset * LEVEL_WIDTH])
+#define IsMasked(yOffset) (GetTile(yOffset) != 255)
+#define IsUnmasked(yOffset) (GetTile(yOffset) == 255)
 		if (!teleportCounter)
 		{ //normal movement, not teleporting:
 			if (jumpKeyDown && !playerJumping && !camScrolled && !playerFalling)
@@ -4189,7 +4192,7 @@ restart:
 					tileindex = playerTileY*LEVEL_WIDTH + (playerX+1)/2; //top tile, head normally or feet in antigrav
 					if (antiGrav)
 						tileindex += (playerY & 15) ? LEVEL_WIDTH * 2 : LEVEL_WIDTH; //round up
-					if (mapMainLayer[tileindex] != 255) //hit your head on a ceiling
+					if (IsMasked(0)) //hit your head on a ceiling
 					{
 						playerJumpIndex = (maxDeltaYIndex-1)-playerJumpIndex;
 						if (!antiGrav)
@@ -4215,8 +4218,8 @@ restart:
 			if (!antiGrav)
 				tileindex += LEVEL_WIDTH * 2; //under your feet
 			else
-				tileindex -= LEVEL_WIDTH; //above your upside-down feet
-			if (mapMainLayer[tileindex] != 255)
+				tileindex -= LEVEL_WIDTH; //above your upside-down feet.... is this wrong? is this where the bug is?
+			if (IsMasked(0))
 			{
 				if (playerJumping && playerJumpIndex >= maxJumpIndex)
 				{
@@ -4236,7 +4239,7 @@ restart:
 				if (!antiGrav)
 				{
 					playerY += 16;
-					if (mapMainLayer[tileindex + LEVEL_WIDTH] == 255) //under your new position is also empty
+					if (IsUnmasked(1)) //under your new position is also empty
 					{
 						playerFalling = 1;
 						wasFalling = true;
@@ -4245,7 +4248,7 @@ restart:
 				else
 				{
 					playerY -= 16;
-					if (mapMainLayer[tileindex - LEVEL_WIDTH] == 255) //above your new position is also empty
+					if (IsUnmasked(-1)) //above your new position is also empty
 					{
 						playerFalling = 1;
 						wasFalling = true;
@@ -4260,51 +4263,51 @@ restart:
 			playerWalking = 0;
 			if (leftKeyDown || rightKeyDown) //this test is new, but none of the other code in here matters if you're not trying to move horizontally
 			{
-				playerCanMoveW = playerCanMoveE = playerCanMoveNW = playerCanMoveNE = 0;
+				playerCanMoveW = playerCanMoveE = playerCanMoveNW = playerCanMoveNE = false;
 				tileindex = playerTileY*LEVEL_WIDTH + (playerX/2); //top tile of your two
 				i = playerY % 16;
 				if (!i) //exactly aligned with the top of the row
 				{
 					if (leftKeyDown) //also new
 					{
-						if (mapMainLayer[tileindex] == 255 && mapMainLayer[tileindex + LEVEL_WIDTH] == 255)
+						if (IsUnmasked(0) && IsUnmasked(1))
 						{
-							playerCanMoveW = 1;
+							playerCanMoveW = true;
 						} //only need to find out about NW if W is unavailable:
 						else if (!antiGrav)
 						{
-							if (mapMainLayer[tileindex - LEVEL_WIDTH] == 255 && mapMainLayer[tileindex] == 255 && mapMainLayer[tileindex + LEVEL_WIDTH] != 255)
+							if (IsUnmasked(-1) && IsUnmasked(0) && IsMasked(1))
 							{
-								playerCanMoveNW = 1;
+								playerCanMoveNW = true;
 							}
 						}
 						else //antigrav, NW is actually SW
 						{
-							if (mapMainLayer[tileindex] != 255 && mapMainLayer[tileindex + LEVEL_WIDTH] == 255 && mapMainLayer[tileindex + LEVEL_WIDTH*2] == 255)
+							if (IsMasked(0) && IsUnmasked(1) && IsUnmasked(2))
 							{
-								playerCanMoveNW = 1;
+								playerCanMoveNW = true;
 							}
 						}
 					}
 					else //therefore rightKeyDown
 					{
 						tileindex = playerTileY * LEVEL_WIDTH + (playerX + 2) / 2;
-						if (mapMainLayer[tileindex] == 255 && mapMainLayer[tileindex + LEVEL_WIDTH] == 255)
+						if (IsUnmasked(0) && IsUnmasked(1))
 						{
-							playerCanMoveE = 1;
+							playerCanMoveE = true;
 						} //only need to find out about NE if E is unavailable:
 						else if (!antiGrav)
 						{
-							if (mapMainLayer[tileindex - LEVEL_WIDTH] == 255 && mapMainLayer[tileindex] == 255 && mapMainLayer[tileindex + LEVEL_WIDTH] != 255)
+							if (IsUnmasked(-1) && IsUnmasked(0) && IsMasked(1))
 							{
-								playerCanMoveNE = 1;
+								playerCanMoveNE = true;
 							}
 						}
 						else //antigrav, NE is actually SE
 						{
-							if (mapMainLayer[tileindex] != 255 && mapMainLayer[tileindex + LEVEL_WIDTH] == 255 && mapMainLayer[tileindex + LEVEL_WIDTH*2] == 255)
+							if (IsMasked(0) && IsUnmasked(1) && IsUnmasked(2))
 							{
-								playerCanMoveNE = 1;
+								playerCanMoveNE = true;
 							}
 						}
 					}
@@ -4313,44 +4316,44 @@ restart:
 				{
 					if (leftKeyDown) //also new
 					{
-						if (mapMainLayer[tileindex + LEVEL_WIDTH] == 255 && mapMainLayer[tileindex] == 255 && mapMainLayer[tileindex + LEVEL_WIDTH * 2] == 255)
+						if (IsUnmasked(1) && IsUnmasked(0) && IsUnmasked(2))
 						{
-							playerCanMoveW = 1;
+							playerCanMoveW = true;
 						}
 						else if (!antiGrav)
 						{
-							if (mapMainLayer[tileindex - LEVEL_WIDTH] == 255 && mapMainLayer[tileindex] == 255 && mapMainLayer[tileindex + LEVEL_WIDTH] != 255)
+							if (IsUnmasked(-1) && IsUnmasked(0) && IsMasked(1))
 							{
-								playerCanMoveNW = 1;
+								playerCanMoveNW = true;
 							}
 						}
 						else
 						{
-							if (mapMainLayer[tileindex] != 255 && mapMainLayer[tileindex + LEVEL_WIDTH] == 255 && mapMainLayer[tileindex + LEVEL_WIDTH * 2] == 255)
+							if (IsMasked(0) && IsUnmasked(1) && IsUnmasked(2))
 							{
-								playerCanMoveNW = 1;
+								playerCanMoveNW = true;
 							}
 						}
 					}
 					else //therefore rightKeyDown
 					{
 						tileindex = playerTileY * LEVEL_WIDTH + (playerX + 2) / 2;
-						if (mapMainLayer[tileindex] == 255 && mapMainLayer[tileindex + LEVEL_WIDTH] == 255 && mapMainLayer[tileindex + LEVEL_WIDTH * 2] == 255)
+						if (IsUnmasked(0) && IsUnmasked(1) && IsUnmasked(2))
 						{
-							playerCanMoveE = 1;
+							playerCanMoveE = true;
 						}
 						else if (!antiGrav)
 						{
-							if (mapMainLayer[tileindex - LEVEL_WIDTH] == 255 && mapMainLayer[tileindex] == 255 && mapMainLayer[tileindex + LEVEL_WIDTH] != 255)
+							if (IsUnmasked(-1) && IsUnmasked(0) && IsMasked(1))
 							{
-								playerCanMoveNE = 1;
+								playerCanMoveNE = true;
 							}
 						}
 						else
 						{
-							if (mapMainLayer[tileindex] != 255 && mapMainLayer[tileindex + LEVEL_WIDTH] == 255 && mapMainLayer[tileindex + LEVEL_WIDTH * 2] == 255)
+							if (IsMasked(0) && IsUnmasked(1) && IsUnmasked(2))
 							{
-								playerCanMoveNE = 1;
+								playerCanMoveNE = true;
 							}
 						}
 					}
@@ -4422,6 +4425,9 @@ restart:
 					}
 				}
 			}
+#undef GetTile
+#undef IsMasked
+#undef IsUnmasked
 			// handle elevators:
 			if (!wizardActivated && elevatorTile1 != -1)
 			{
