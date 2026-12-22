@@ -20,8 +20,6 @@ You'll also need some way to run MSDOS executables, of course. If you [get Hocus
 
 Four new playable characters besides Hocus himself! They all play identically but have (slightly) different sprites.
 
-(Sometimes this doesn't work, but not in a predictable way. There must be a bug in my PCX-to-VGA code somewhere that I haven't tracked down.)
-
 To add your own, create new subfolders of the `GFXMods` folder and place `0S.pcx` files in them with the same dimensions (360x64 pixels, a 15x2 grid of 24x32 pixel sprites) as the existing `0S.pcx` files. The subfolder's name will be the character's name.
 
 Optionally, include a 320x40 `HUD.pcx` in your folder to replace the panel at the bottom of the screen. Use the other HUD examples to see how you should lay out the image so that the numbers and keys will be drawn to visually appropriate locations.

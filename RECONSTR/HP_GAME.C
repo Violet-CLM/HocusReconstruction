@@ -1552,7 +1552,6 @@ void LoadSprites(void)
 			Uint8 frameID;
 			Uint8 mask;
 			Uint16 y, x;
-			Uint8 i;
 
 			off = pixOffLineardata;
 			spriteinfo[i].pixelsSize = 0; //overwrite whatever was in here from the hocus.dat version of this spritesheet
