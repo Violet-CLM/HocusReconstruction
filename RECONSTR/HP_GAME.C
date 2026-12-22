@@ -4217,8 +4217,8 @@ restart:
 			tileindex = playerTileY*LEVEL_WIDTH + (playerX+1)/2;
 			if (!antiGrav)
 				tileindex += LEVEL_WIDTH * 2; //under your feet
-			else
-				tileindex -= LEVEL_WIDTH; //above your upside-down feet.... is this wrong? is this where the bug is?
+			else if (!(playerY & 15)) //careful with the rounding
+				tileindex -= LEVEL_WIDTH; //above your upside-down feet
 			if (IsMasked(0))
 			{
 				if (playerJumping && playerJumpIndex >= maxJumpIndex)
