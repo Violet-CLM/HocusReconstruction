@@ -43,22 +43,11 @@ enum {GRD_NOTHING=0, GRD_BLUE, GRD_RED, GRD_GREEN, GRD_WHITE, GRD_GOLD, GRD_PINK
 	CENTER(DrawText_GS, 188, GRD_WHITE, menuBottomLines[index]);	\
 	DrawImageChunk(HOCUS_IMG, 0, 0);
 
-//#define FAST_ANGLES	//makes the starfield animation a LOT faster
-
-#ifdef FAST_ANGLES
-
+//these next four lines were added by K1n9_Duk3 to make the starfield animation run faster
 #define FIXED_SHIFT 20
 #define FIXED_FACTOR (((Sint32)1) << FIXED_SHIFT)
 #define SIN_MUL(val, angle) (((val) * sin_cos_table[(angle)].sin) >> (FIXED_SHIFT))
 #define COS_MUL(val, angle) (((val) * sin_cos_table[(angle)].cos) >> (FIXED_SHIFT))
-
-#else
-
-#define FIXED_FACTOR 1000000
-#define SIN_MUL(val, angle) (((val) * sin_cos_table[(angle)].sin) / (FIXED_FACTOR))
-#define COS_MUL(val, angle) (((val) * sin_cos_table[(angle)].cos) / (FIXED_FACTOR))
-
-#endif
 
 #define EPISODE_BREWED 4 //any number would do, so long as it's not 0 1 2 or 3, which are the normal episodes
 

@@ -19,6 +19,13 @@
  * 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
  */
 
+/* After K1n9_Duk3's initial release, Violet CLM modified this file in 2026.
+ * You can view changes to this specific file at:
+ * https://github.com/Violet-CLM/HocusReconstruction/commits/main/RECONSTR/ASS/MULTIVOC.C
+ * Or a summary of overall changes to the codebase at:
+ * https://github.com/Violet-CLM/HocusReconstruction
+ */
+
 #include <ALLOC.H>
 #include <DOS.H>
 #include <STDLIB.H>
@@ -705,8 +712,7 @@ int MV_Init(int SoundCard, int MixRate, int Voices, int MixMode)
 	
 	if (MV_ErrorCode != 0)
 	{
-		// BUG: This should free 'ptr', not 'MV_MixBufferAlloc'!
-		farfree(MV_MixBufferAlloc);
+		farfree(ptr);
 		MV_MixBufferAlloc = NULL;
 		return -1;
 	}
@@ -715,29 +721,10 @@ int MV_Init(int SoundCard, int MixRate, int Voices, int MixMode)
 	MV_SoundCard = SoundCard;
 	if (SoundCard != CARD_SOUNDSOURCE)	// SoundSource doesn't use DMA!
 	{
-		//
-		// DMA transfers cannot cross a DMA "page" boundary, which means the low
-		// 16 bits of the linear ("flat") memory address MUST NOT overflow during
-		// the transfer.
-		//
-		// BUG: The following code will NOT be able to detect and avoid this
-		// problem, because it only operates on the offset part of the pointer,
-		// which *should* always be < 16 for a pointer allocated via farmalloc
-		// in Borland C++ (and any other compiler for 16-bit DOS code, really).
-		//
-#if 1
-		// the original code:
-		if ((long)FP_OFF(ptr) + MIX_BUFFER_SIZE > 0x10000)
+		if ((unsigned)( (FP_SEG(ptr) << 4) + FP_OFF(ptr) ) > (0x10000 - MIX_BUFFER_SIZE)) //this was buggy in the original, according to K1n9_Duk3
 		{
 			ptr += MIX_BUFFER_SIZE;
 		}
-#else
-		// K1n9_Duk3's bugfix:
-		if ((unsigned)( (FP_SEG(ptr) << 4) + FP_OFF(ptr) ) > (0x10000 - MIX_BUFFER_SIZE))
-		{
-			ptr += MIX_BUFFER_SIZE;
-		}
-#endif
 	}
 	
 	for (i=0; i<MIX_PAGES; i++)

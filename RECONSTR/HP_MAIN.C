@@ -435,11 +435,6 @@ The MIDI code uses floating point arithmetics, too, so it would not have been
 possible to compile the game without the floating point emulation code anyway,
 or at least not without also updating the audio library code. Otherwise the
 code size could have been reduced by about 11600 bytes.
-
-By the way, it might have been better to use a power of 2 (e.g. 0x100000) as
-the factor for the integer table. This would enable optimizations like using
-shift operations instead of the rather slow 32 bit "long division". See
-HP_MENU.H for details.
 */
 	for (i=0; i<360; i++)
 	{
