@@ -49,7 +49,7 @@ A sample home-brewed castle (only one level long) is included with the mod; see 
 <img width="320" height="200" alt="hocus_004" src="https://github.com/user-attachments/assets/ae575666-d648-4073-b8f4-b89f39a905f2" /> <img width="320" height="200" alt="hocus_006" src="https://github.com/user-attachments/assets/35a4b614-6812-4a3b-8321-bdde6e723750" />
 
 - Restored the Level Select menu, which was dummied out in the original game release.
-- Expanded the "Game playing speed" options menu to eight speed options instead of only three, so you can move Hocus much faster than before. (Running DOSBox with max cycles is also recommended.)
+- Expanded the "Game playing speed" options menu to six speed options instead of only three, so you can move Hocus much faster than before. (Running DOSBox with max cycles is also recommended.)
 - Simplified the main menu to focus on the commonest tasks, and hid the rest inside a new "Extras" menu.
 - Replaced the "Ordering Information" pages with current information.
 - See above for the "Home-Brewed Castles" and "Pick a Character" menus.

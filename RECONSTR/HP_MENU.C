@@ -1799,11 +1799,16 @@ void GameSpeedMenu(void)
 	ClearScreen();
 	SetDisplayPage(0);
 
+	if (speedMenuPos < 0) //just in case
+		gamespeed = speedMenuPos = 0;
+	else if (speedMenuPos > 5) //the new max: the original game only allowed 0-2, but then the initial release of this mod allowed 0-7, which was faster than humans can really handle and also led to some graphical glitches
+		speedMenuPos = 5;
+
 	DrawText_G((320 - TextWidth("Select Game Speed")) / 2, 92, 5, "Select Game Speed");
 
-	for (i = 0; i < 8; i++)
+	for (i = 0; i < 6; i++)
 	{
-		MenuDrawSlider((i << 2) + 24, 110, 0);
+		MenuDrawSlider((i << 2) + 28, 110, 0);
 	}
 
 	MENUFRAME(9);
@@ -1836,14 +1841,14 @@ void GameSpeedMenu(void)
 			{
 				c = getch();
 			check_scancode:
-				if ((c == KEY_RIGHT || c == KEY_UP) && speedMenuPos < 7)
+				if ((c == KEY_RIGHT || c == KEY_UP) && speedMenuPos < 5)
 				{
-					MenuDrawSlider((speedMenuPos << 2) + 24, 110, 0);
+					MenuDrawSlider((speedMenuPos << 2) + 28, 110, 0);
 					speedMenuPos++;
 				}
 				if ((c == KEY_LEFT || c == KEY_DOWN) && speedMenuPos != 0)
 				{
-					MenuDrawSlider((speedMenuPos << 2) + 24, 110, 0);
+					MenuDrawSlider((speedMenuPos << 2) + 28, 110, 0);
 					speedMenuPos--;
 				}
 			}
@@ -1865,10 +1870,10 @@ void GameSpeedMenu(void)
 		}
 		if (++drawTick == 10)
 		{
-			MenuDrawSlider((speedMenuPos << 2) + 24, 110, 0);
+			MenuDrawSlider((speedMenuPos << 2) + 28, 110, 0);
 		}
 		else if (drawTick == 20) {
-			MenuDrawSlider((speedMenuPos << 2) + 24, 110, 1);
+			MenuDrawSlider((speedMenuPos << 2) + 28, 110, 1);
 			drawTick = 0;
 		}
 		DrawStarfield();
