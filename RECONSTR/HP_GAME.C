@@ -4417,6 +4417,7 @@ restart:
 							playerWalking = true;
 						}
 					}
+					playerTileY = playerY / 16; //needed for some of the movement calculations
 					if (!result) //end of horizontal motion
 						break;
 					if (playerWalking) { //some motion happened, do a little adjustment before going back to the start of the loop
@@ -4430,7 +4431,6 @@ restart:
 									playerY -= 16;
 							}
 						}
-						playerTileY = playerY / 16; //needed for some of the movement calculations
 						camX_t8 += playerDir ? -1 : 1; //otherwise the camera won't move fast enough to catch up with the player
 					}
 					--result; //the run key is pressed, do this again
@@ -4439,6 +4439,13 @@ restart:
 #undef GetTile
 #undef IsMasked
 #undef IsUnmasked
+			if ( //check for death pits
+				(!antiGrav && playerTileY >= LEVEL_HEIGHT - 2) ||
+				(antiGrav && playerTileY <= 0)
+			) {
+				playerHealth = 0;
+				playerJumping = playerFalling = false; //can't hurt
+			}
 			// handle elevators:
 			if (!wizardActivated && elevatorTile1 != -1)
 			{
@@ -4455,26 +4462,28 @@ restart:
 					}
 					if (upKeyDown || useKeyDown)
 					{
-						if (demoMode == DEMO_RECORD)
-						{
-							demoKeys.up = true;
-						}
-						tileindex -= (antiGrav ? LEVEL_WIDTH : (LEVEL_WIDTH * 3));
-						useKeyDown = false;
-						useKeyUp = true;
-						if (mapMainLayer[tileindex]==255 && mapMainLayer[tileindex+1]==255)
-						{
-							playerY -= 16;
-							tileindex += (antiGrav ? LEVEL_WIDTH : (LEVEL_WIDTH * 3));
-							helpindex = tileindex-LEVEL_WIDTH;
-							mapMainLayer[helpindex] = elevatorTile1;
-							mapMainLayer[tileindex] = 255;
-							mapMainLayer[helpindex+1] = elevatorTile2;
-							mapMainLayer[tileindex+1] = 255;
-							upKeyCounter = 0;
+						if (playerTileY > antiGrav) { //>0 normally, >1 if antigrav, using it as an int instead of a bool
+							if (demoMode == DEMO_RECORD)
+							{
+								demoKeys.up = true;
+							}
+							tileindex -= (antiGrav ? LEVEL_WIDTH : (LEVEL_WIDTH * 3));
+							useKeyDown = false;
+							useKeyUp = true;
+							if (mapMainLayer[tileindex]==255 && mapMainLayer[tileindex+1]==255)
+							{
+								playerY -= 16;
+								tileindex += (antiGrav ? LEVEL_WIDTH : (LEVEL_WIDTH * 3));
+								helpindex = tileindex-LEVEL_WIDTH;
+								mapMainLayer[helpindex] = elevatorTile1;
+								mapMainLayer[tileindex] = 255;
+								mapMainLayer[helpindex+1] = elevatorTile2;
+								mapMainLayer[tileindex+1] = 255;
+								upKeyCounter = 0;
+							}
 						}
 					}
-					else if (downKeyDown)
+					else if (downKeyDown && playerTileY < LEVEL_HEIGHT - 3 + antiGrav)
 					{
 						if (demoMode == DEMO_RECORD)
 						{

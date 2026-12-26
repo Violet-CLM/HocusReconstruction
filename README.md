@@ -90,7 +90,8 @@ New cheat codes:
 - Cheat codes must be entered in the correct order, and don't sometimes trigger at random
 - You can't [get hurt by enemies while using a blue warp potion](https://pckf.com/viewtopic.php?t=18165)
 - If you are hurt (flashing red) and drank a white potion (flashing white), the two colors reliably flash on opposite frames
-- Incorporated K1n9_Duk3's bug fix to sound playback, and speedup code for the menu starfield.
+- Falling out of the level instantly kills you (instead of overflowing the HUD graphics and other stuff)
+- Incorporated K1n9_Duk3's bug fix to sound playback, and speedup code for the menu starfield
 
 ### Command Line Options
 
