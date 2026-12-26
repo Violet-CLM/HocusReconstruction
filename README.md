@@ -18,7 +18,7 @@ You'll also need some way to run MSDOS executables, of course. If you [get Hocus
 
 <img width="320" height="200" alt="hocus_002" src="https://github.com/user-attachments/assets/69eb2345-c3c6-47bd-b923-4eeae43aa359" />
 
-Four new playable characters besides Hocus himself! They all play identically but have (slightly) different sprites.
+Five new playable characters besides Hocus himself! They all play identically but have (slightly) different sprites.
 
 To add your own, create new subfolders of the `GFXMods` folder and place `0S.pcx` files in them with the same dimensions (360x64 pixels, a 15x2 grid of 24x32 pixel sprites) as the existing `0S.pcx` files. The subfolder's name will be the character's name.
 
