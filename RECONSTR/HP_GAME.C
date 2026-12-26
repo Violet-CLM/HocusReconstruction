@@ -4374,10 +4374,7 @@ restart:
 					else if (playerCanMoveW)
 					{
 						playerX--;
-						playerWalking = 1;
-						playerFrame++;
-						if (playerFrame > spriteinfo[SPR_PLAYER].walkEnd)
-							playerFrame = spriteinfo[SPR_PLAYER].walkStart;
+						playerWalking = true;
 					}
 					else if (playerCanMoveNW)
 					{
@@ -4386,10 +4383,7 @@ restart:
 							playerY -= 16;
 						else
 							playerY += 16;
-						playerWalking = 1;
-						playerFrame++;
-						if (playerFrame > spriteinfo[SPR_PLAYER].walkEnd)
-							playerFrame = spriteinfo[SPR_PLAYER].walkStart;
+						playerWalking = true;
 					}
 				}
 				if (rightKeyDown && playerX < 477)
@@ -4405,10 +4399,7 @@ restart:
 					else if (playerCanMoveE)
 					{
 						playerX++;
-						playerWalking = 1;
-						playerFrame++;
-						if (playerFrame > spriteinfo[SPR_PLAYER].walkEnd)
-							playerFrame = spriteinfo[SPR_PLAYER].walkStart;
+						playerWalking = true;
 					}
 					else if (playerCanMoveNE)
 					{
@@ -4417,10 +4408,7 @@ restart:
 							playerY -= 16;
 						else
 							playerY += 16;
-						playerWalking = 1;
-						playerFrame++;
-						if (playerFrame > spriteinfo[SPR_PLAYER].walkEnd)
-							playerFrame = spriteinfo[SPR_PLAYER].walkStart;
+						playerWalking = true;
 					}
 				}
 			}
@@ -4483,7 +4471,13 @@ restart:
 					}
 				}
 			}
-			if (!playerWalking && !playerFiring)
+			if (playerWalking) {
+				playerFrame = Uint16(playerX >> 1) % 6); //change, effectively the walking animation is half as fast as before
+				if (playerDir) //facing left
+					playerFrame = 5 - playerFrame;
+				playerFrame += spriteinfo[SPR_PLAYER].walkStart;
+			}
+			else if (!playerFiring)
 			{
 				playerFrame = spriteinfo[SPR_PLAYER].standFrame;
 			}
