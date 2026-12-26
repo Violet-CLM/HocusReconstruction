@@ -4472,7 +4472,7 @@ restart:
 				}
 			}
 			if (playerWalking) {
-				playerFrame = Uint16(playerX >> 1) % 6); //change, effectively the walking animation is half as fast as before
+				playerFrame = (Uint16)(playerX >> 1) % 6; //change, effectively the walking animation is half as fast as before
 				if (playerDir) //facing left
 					playerFrame = 5 - playerFrame;
 				playerFrame += spriteinfo[SPR_PLAYER].walkStart;
