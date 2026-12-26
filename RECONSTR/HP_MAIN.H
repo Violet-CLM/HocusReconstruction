@@ -135,6 +135,7 @@ extern volatile Uint8 leftKeyDown;
 extern volatile Uint8 rightKeyDown;
 extern volatile Uint8 fireKeyDown;
 extern volatile Uint8 jumpKeyDown;
+extern volatile Uint8 runKeyDown; //new, experimental
 extern volatile Uint8 keyDownESC;
 extern volatile Uint8 useKeyUp;
 extern volatile Uint8 jumpKeyUp;

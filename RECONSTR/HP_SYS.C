@@ -181,6 +181,7 @@ void ClearKeys(void)
 		rightKeyDown=
 		fireKeyDown=
 		jumpKeyDown=
+		runKeyDown=
 		keyDownESC=
 		pgupKeyDown=
 		pgdnKeyDown= false;
@@ -285,6 +286,14 @@ void interrupt KB_Service(void)
 		if (lastKey == kbSpecialKeys[controlKeys[1]]+0x80)
 		{
 			rightKeyDown = false;
+		}
+		if (lastKey == KEY_LSHIFT)
+		{
+			runKeyDown = true;
+		}
+		if (lastKey == KEY_LSHIFT + 0x80)
+		{
+			runKeyDown = false;
 		}
 		if (lastKey == kbSpecialKeys[controlKeys[2]] && jumpKeyUp != 0)
 		{

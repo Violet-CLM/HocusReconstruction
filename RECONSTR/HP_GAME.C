@@ -1400,6 +1400,8 @@ void UpdateActors(void)
 						SpawnTwink((x + Random(3)) - Random(3), (y + Random(12)) - Random(12));
 					}
 					actorSpawnCountdown[i]--;
+					if (runKeyDown && actorSpawnCountdown[i])
+						actorSpawnCountdown[i]--; //enemies spawn twice as fast when you're running, so you don't just run through them and not take any damage
 				}
 			}
 		}
@@ -3752,6 +3754,7 @@ restart:
 			leftKeyDown = demoKeys.left;
 			rightKeyDown = demoKeys.right;
 			useKeyDown = demoKeys.up;
+			runKeyDown = false;
 			if (fireKeyDown)
 			{
 				fireKeyUp = 0;
@@ -3886,6 +3889,7 @@ restart:
 				if (demoMode == DEMO_RECORD)
 				{
 					demoKeys.fire = true;
+					runKeyDown = false;
 				}
 				if (rapidFireCountdown || !normalFireCountdown) {
 					if (playerShotsActive < playerFirepower) {
@@ -4262,154 +4266,174 @@ restart:
 			playerWalking = 0;
 			if (leftKeyDown || rightKeyDown) //this test is new, but none of the other code in here matters if you're not trying to move horizontally
 			{
-				playerCanMoveW = playerCanMoveE = playerCanMoveNW = playerCanMoveNE = false;
-				tileindex = playerTileY*LEVEL_WIDTH + (playerX/2); //top tile of your two
-				i = playerY % 16;
-				if (!i) //exactly aligned with the top of the row
-				{
-					if (leftKeyDown) //also new
+				result = runKeyDown; //result is otherwise only used at times when levelEnded has been set, so it can serve as our run loop variable here
+				while (true) { //loop through the horizontal movement once or twice depending on whether run is being pressed
+					playerCanMoveW = playerCanMoveE = playerCanMoveNW = playerCanMoveNE = false;
+					tileindex = playerTileY*LEVEL_WIDTH + (playerX/2); //top tile of your two
+					i = playerY % 16;
+					if (!i) //exactly aligned with the top of the row
 					{
-						if (IsUnmasked(0) && IsUnmasked(1))
+						if (leftKeyDown) //also new
 						{
-							playerCanMoveW = true;
-						} //only need to find out about NW if W is unavailable:
-						else if (!antiGrav)
-						{
-							if (IsUnmasked(-1) && IsUnmasked(0) && IsMasked(1))
+							if (IsUnmasked(0) && IsUnmasked(1))
 							{
-								playerCanMoveNW = true;
+								playerCanMoveW = true;
+							} //only need to find out about NW if W is unavailable:
+							else if (!antiGrav)
+							{
+								if (IsUnmasked(-1) && IsUnmasked(0) && IsMasked(1))
+								{
+									playerCanMoveNW = true;
+								}
+							}
+							else //antigrav, NW is actually SW
+							{
+								if (IsMasked(0) && IsUnmasked(1) && IsUnmasked(2))
+								{
+									playerCanMoveNW = true;
+								}
 							}
 						}
-						else //antigrav, NW is actually SW
+						else //therefore rightKeyDown
 						{
-							if (IsMasked(0) && IsUnmasked(1) && IsUnmasked(2))
+							tileindex = playerTileY * LEVEL_WIDTH + (playerX + 2) / 2;
+							if (IsUnmasked(0) && IsUnmasked(1))
 							{
-								playerCanMoveNW = true;
+								playerCanMoveE = true;
+							} //only need to find out about NE if E is unavailable:
+							else if (!antiGrav)
+							{
+								if (IsUnmasked(-1) && IsUnmasked(0) && IsMasked(1))
+								{
+									playerCanMoveNE = true;
+								}
 							}
-						}
-					}
-					else //therefore rightKeyDown
-					{
-						tileindex = playerTileY * LEVEL_WIDTH + (playerX + 2) / 2;
-						if (IsUnmasked(0) && IsUnmasked(1))
-						{
-							playerCanMoveE = true;
-						} //only need to find out about NE if E is unavailable:
-						else if (!antiGrav)
-						{
-							if (IsUnmasked(-1) && IsUnmasked(0) && IsMasked(1))
+							else //antigrav, NE is actually SE
 							{
-								playerCanMoveNE = true;
-							}
-						}
-						else //antigrav, NE is actually SE
-						{
-							if (IsMasked(0) && IsUnmasked(1) && IsUnmasked(2))
-							{
-								playerCanMoveNE = true;
-							}
-						}
-					}
-				}
-				else //halfway down into the row
-				{
-					if (leftKeyDown) //also new
-					{
-						if (IsUnmasked(1) && IsUnmasked(0) && IsUnmasked(2))
-						{
-							playerCanMoveW = true;
-						}
-						else if (!antiGrav)
-						{
-							if (IsUnmasked(-1) && IsUnmasked(0) && IsMasked(1))
-							{
-								playerCanMoveNW = true;
-							}
-						}
-						else
-						{
-							if (IsMasked(0) && IsUnmasked(1) && IsUnmasked(2))
-							{
-								playerCanMoveNW = true;
+								if (IsMasked(0) && IsUnmasked(1) && IsUnmasked(2))
+								{
+									playerCanMoveNE = true;
+								}
 							}
 						}
 					}
-					else //therefore rightKeyDown
+					else //halfway down into the row
 					{
-						tileindex = playerTileY * LEVEL_WIDTH + (playerX + 2) / 2;
-						if (IsUnmasked(0) && IsUnmasked(1) && IsUnmasked(2))
+						if (leftKeyDown) //also new
 						{
-							playerCanMoveE = true;
-						}
-						else if (!antiGrav)
-						{
-							if (IsUnmasked(-1) && IsUnmasked(0) && IsMasked(1))
+							if (IsUnmasked(1) && IsUnmasked(0) && IsUnmasked(2))
 							{
-								playerCanMoveNE = true;
+								playerCanMoveW = true;
+							}
+							else if (!antiGrav)
+							{
+								if (IsUnmasked(-1) && IsUnmasked(0) && IsMasked(1))
+								{
+									playerCanMoveNW = true;
+								}
+							}
+							else
+							{
+								if (IsMasked(0) && IsUnmasked(1) && IsUnmasked(2))
+								{
+									playerCanMoveNW = true;
+								}
 							}
 						}
-						else
+						else //therefore rightKeyDown
 						{
-							if (IsMasked(0) && IsUnmasked(1) && IsUnmasked(2))
+							tileindex = playerTileY * LEVEL_WIDTH + (playerX + 2) / 2;
+							if (IsUnmasked(0) && IsUnmasked(1) && IsUnmasked(2))
 							{
-								playerCanMoveNE = true;
+								playerCanMoveE = true;
+							}
+							else if (!antiGrav)
+							{
+								if (IsUnmasked(-1) && IsUnmasked(0) && IsMasked(1))
+								{
+									playerCanMoveNE = true;
+								}
+							}
+							else
+							{
+								if (IsMasked(0) && IsUnmasked(1) && IsUnmasked(2))
+								{
+									playerCanMoveNE = true;
+								}
 							}
 						}
 					}
-				}
-				if (playerFalling || playerJumping)
-				{
-					playerCanMoveNW = playerCanMoveNE = 0;
-				}
-				if (leftKeyDown && playerX)
-				{
-					if (demoMode == DEMO_RECORD)
+					if (playerFalling || playerJumping)
 					{
-						demoKeys.left = true;
+						playerCanMoveNW = playerCanMoveNE = 0;
 					}
-					if (!playerDir)
+					if (leftKeyDown && playerX)
 					{
-						playerDir = 1;
+						if (demoMode == DEMO_RECORD)
+						{
+							demoKeys.left = true;
+						}
+						if (!playerDir)
+						{
+							playerDir = 1;
+						}
+						else if (playerCanMoveW)
+						{
+							playerX--;
+							playerWalking = true;
+						}
+						else if (playerCanMoveNW)
+						{
+							playerX--;
+							if (!antiGrav)
+								playerY -= 16;
+							else
+								playerY += 16;
+							playerWalking = true;
+						}
 					}
-					else if (playerCanMoveW)
+					if (rightKeyDown && playerX < 477)
 					{
-						playerX--;
-						playerWalking = true;
+						if (demoMode == DEMO_RECORD)
+						{
+							demoKeys.right = 1;
+						}
+						if (playerDir)
+						{
+							playerDir = 0;
+						}
+						else if (playerCanMoveE)
+						{
+							playerX++;
+							playerWalking = true;
+						}
+						else if (playerCanMoveNE)
+						{
+							playerX++;
+							if (!antiGrav)
+								playerY -= 16;
+							else
+								playerY += 16;
+							playerWalking = true;
+						}
 					}
-					else if (playerCanMoveNW)
-					{
-						playerX--;
-						if (!antiGrav)
-							playerY -= 16;
-						else
-							playerY += 16;
-						playerWalking = true;
+					if (!result) //end of horizontal motion
+						break;
+					if (playerWalking) { //some motion happened, do a little adjustment before going back to the start of the loop
+						if (!playerJumping) {
+							tileindex = (playerY / 16) * LEVEL_WIDTH + (playerX + 1) / 2; //top tile, head normally or feet in antigrav
+							if (!antiGrav) {
+								if (IsUnmasked(2) && (tileindex -= (playerDir ? -1 : 1), IsMasked(2))) //no tile below you, but a tile behind you, you're probably going down a slope
+									playerY += 16;
+							} else {
+								if (IsUnmasked(-1) && (tileindex -= (playerDir ? -1 : 1), IsMasked(-1))) //no tile above you, but a tile behind you, you're probably going down (up?) a slope
+									playerY -= 16;
+							}
+						}
+						playerTileY = playerY / 16; //needed for some of the movement calculations
+						camX_t8 += playerDir ? -1 : 1; //otherwise the camera won't move fast enough to catch up with the player
 					}
-				}
-				if (rightKeyDown && playerX < 477)
-				{
-					if (demoMode == DEMO_RECORD)
-					{
-						demoKeys.right = 1;
-					}
-					if (playerDir)
-					{
-						playerDir = 0;
-					}
-					else if (playerCanMoveE)
-					{
-						playerX++;
-						playerWalking = true;
-					}
-					else if (playerCanMoveNE)
-					{
-						playerX++;
-						if (!antiGrav)
-							playerY -= 16;
-						else
-							playerY += 16;
-						playerWalking = true;
-					}
+					--result; //the run key is pressed, do this again
 				}
 			}
 #undef GetTile

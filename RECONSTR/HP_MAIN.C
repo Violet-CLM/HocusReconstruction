@@ -177,6 +177,7 @@ volatile Uint8 leftKeyDown;
 volatile Uint8 rightKeyDown;
 volatile Uint8 fireKeyDown;
 volatile Uint8 jumpKeyDown;
+volatile Uint8 runKeyDown;
 volatile Uint8 keyDownESC;
 volatile Uint8 useKeyUp;
 volatile Uint8 jumpKeyUp;

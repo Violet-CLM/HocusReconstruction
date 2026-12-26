@@ -55,6 +55,21 @@ A sample home-brewed castle (only one level long) is included with the mod; see 
 - Replaced the "Ordering Information" pages with current information.
 - See above for the "Home-Brewed Castles" and "Pick a Character" menus.
 
+### Running
+
+Experimental feature: hold down `left shift` to run, doubling your horizontal movement speed.
+
+This is something I'm just trying out--if it does stick around, it should be a *configurable* key instead of always left shift, but for now I didn't bother. Some possible outcomes include:
+
+- There's a dedicated run key, like there is now
+- There's a dedicated run key, but only if you run the game with a new command line option
+- A new pickup causes you to run for a certain period of time
+- A new cheat code toggles running on and off
+- A new cheat code grants you a dedicated run key
+- This feature gets scrapped because it's a bad idea
+
+One immediate argument against it is the start of E1L2: while running, you can simply jump to the gold key from the start, skipping all the platforms.
+
 ### Firing
 
 You can always hold down the fire key, instead of only after drinking a white potion. This change may be controversial--it does make the game a little easier--but it's much better for your wrist than tapping the fire key over and over.
